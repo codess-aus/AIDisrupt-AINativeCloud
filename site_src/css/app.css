@@ -270,9 +270,11 @@ li + li { margin-top: .35em; }
 @media (max-width: 960px) {
   .act__grid { grid-template-columns: minmax(0, 1fr); }
   .act__side { position: static; }
-  .hero { align-items: flex-end; padding-top: 44svh; }
-  .hero__bg { height: 62svh !important; opacity: 1 !important; }
+  .hero { align-items: flex-end; padding-top: calc(44svh + 6rem); }
   .hero__bg, .act__bg { inset: 0 0 auto 0; height: 100svh; opacity: .6; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 90%); mask-image: linear-gradient(180deg, #000 30%, transparent 90%); }
+  .hero__bg { top: 6rem; height: 62svh; opacity: 1; }
+  /* Keep the portrait's top edge below the HUD, without zooming or cropping it. */
+  .hero__bg img { object-position: center top; transform: none; animation: none; }
 }
 .js .reveal > * { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
 .js .is-in .reveal > * { opacity: 1; transform: none; }

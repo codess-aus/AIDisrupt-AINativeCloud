@@ -112,6 +112,23 @@ async def run(p, scheme, w, h, label):
     tag = f"{scheme}-{label}"
     await page.goto(URL + "?nointro")
     await page.wait_for_timeout(1500)
+    if w <= 960:
+        portrait = await page.evaluate("""() => {
+            const image = document.querySelector('.hero__bg img');
+            const style = getComputedStyle(image);
+            return {
+                top: image.getBoundingClientRect().top,
+                hudBottom: document.querySelector('.hud').getBoundingClientRect().bottom,
+                position: style.objectPosition,
+                animation: style.animationName,
+                transform: style.transform
+            };
+        }""")
+        if (portrait["top"] < portrait["hudBottom"]
+                or portrait["position"] != "50% 0%"
+                or portrait["animation"] != "none"
+                or portrait["transform"] != "none"):
+            fail(f"{tag}: mobile portrait is cropped or obscured: {portrait}")
     if label != "320":
         await shoot(page, f"{tag}-hero")
         await shoot(page, f"{tag}-mid", "#gateway")
