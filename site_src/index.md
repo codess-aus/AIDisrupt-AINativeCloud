@@ -1,7 +1,7 @@
 ---
 title: The intelligence needs engineering
 chapter: 1
-description: A quieter journey from a clever demo to software people can rely on, with GitHub Copilot beside us.
+description: How to take an AI feature from a clever demo to software people can rely on, with GitHub Copilot beside us.
 hero: img/art/hero-title-full.webp
 alt: Building the AI Native Cloud title artwork, with the presenter and her puppy above the Perth skyline.
 ---

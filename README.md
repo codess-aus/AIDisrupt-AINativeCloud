@@ -1,6 +1,6 @@
 # Building the AI Native Cloud
 
-A quiet, chapter-based developer story for AI Disrupt Summit, Perth. The story
+A chapter-based developer story for AI Disrupt Summit, Perth. The story
 follows an imaginary order-support assistant from demo to dependable product,
 alongside the GitHub Copilot workflows that help a team build it.
 
