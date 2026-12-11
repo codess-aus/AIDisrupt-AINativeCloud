@@ -192,3 +192,9 @@ dialog::backdrop { background: #100b18e6; }
   #stardust, .site-header, .listen-controls, .experience-settings, .chapter-nav, .chapter-gallery, dialog, footer { display: none; }
   .chapter-heading { margin-top: 1rem; }
 }
+
+/* Recorded talk: a responsive 16:9 YouTube player, on the Resources page and in pitch mode. */
+.hero-video iframe, .pitch-recording iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: .5rem; background: #000; }
+.pitch-recording { margin-bottom: 1.5rem; }
+.pitch-timings { display: grid; gap: .4rem; flex-basis: 100%; }
+.pitch-timings textarea { font: 1rem/1.5 ui-monospace, monospace; }

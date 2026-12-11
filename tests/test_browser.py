@@ -59,6 +59,7 @@ AUDIT = """() => {
   }
   if (document.scrollingElement.scrollWidth > innerWidth) issues.push('horizontal overflow');
   const image = document.querySelector('.hero img');
+  if (!image) return issues;
   const rect = image.getBoundingClientRect();
   if (Math.abs(rect.width / rect.height - image.naturalWidth / image.naturalHeight) > .01)
     issues.push('hero is cropped or distorted');
@@ -103,7 +104,7 @@ class BrowserTests(unittest.TestCase):
         cls.work.cleanup()
 
     def test_every_chapter_reflows_in_both_themes(self):
-        names = [p.stem for p in (ROOT / "site_src").glob("*.md")]
+        names = [p.stem for p in (ROOT / "site_src").glob("*.md") if p.stem != "resources"]
         for theme in ("light", "dark"):
             for width in (320, 390, 1440):
                 context = self.browser.new_context(viewport={"width": width, "height": 900},
@@ -447,6 +448,56 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(page.locator("#pitch-play").text_content(), "Play")
         self.assertEqual(page.evaluate("utterances.length"), 0)
         page.close()
+
+    def test_recorded_talk_drives_pitch_without_device_voice(self):
+        page = self.browser.new_page()
+        page.add_init_script(SPEECH)
+        # A stand-in for the YouTube IFrame API, so the test needs no network.
+        page.add_init_script("""
+            window.ytCalls = [];
+            window.YT = {PlayerState: {PLAYING: 1, PAUSED: 2}, Player: class {
+                constructor(id, options) {
+                    window.ytOptions = options; window.ytPlayer = this; this.time = 0;
+                    setTimeout(() => options.events.onReady());
+                }
+                playVideo() { ytCalls.push('play'); }
+                pauseVideo() { ytCalls.push('pause'); }
+                seekTo(seconds) { ytCalls.push('seek ' + seconds); this.time = seconds; }
+                getCurrentTime() { return this.time; }
+            }};
+        """)
+        page.goto(self.url + "agents/")
+        page.locator("#pitch-open").click()
+        page.locator("#pitch-recording").click()
+        self.assertEqual(page.locator("#pitch-recording").get_attribute("aria-pressed"), "true")
+        self.assertIsNone(page.locator(".pitch-recording").get_attribute("hidden"))
+        self.assertTrue(page.locator("#pitch-narrate").is_disabled())
+        page.wait_for_function("ytCalls.includes('play')")
+        self.assertEqual(page.evaluate("ytOptions.videoId"), "ewWp0LEwNBw")
+        self.assertEqual(page.evaluate("ytOptions.host"), "https://www.youtube-nocookie.com")
+        self.assertEqual(page.evaluate("utterances.length"), 0)
+        page.locator("#pitch-play").click()
+        self.assertEqual(page.evaluate("ytCalls.at(-1)"), "pause")
+        page.locator("#pitch-play").click()
+        page.evaluate("ytOptions.events.onStateChange({data: 2})")
+        self.assertEqual(page.locator("#pitch-play").text_content(), "Play")
+        page.keyboard.press("Escape")
+        self.assertEqual(page.evaluate("ytCalls.at(-1)"), "pause")
+        page.close()
+
+    def test_resources_page_reflows_with_video(self):
+        for theme in ("light", "dark"):
+            for width in (320, 1440):
+                page = self.browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme,
+                                             reduced_motion="reduce")
+                page.route("**/*youtube*/**", lambda route: route.fulfill(body="<title>video</title>"))
+                page.goto(self.url + "resources/")
+                page.evaluate("document.fonts.ready")
+                self.assertTrue(page.locator(".hero-video iframe").is_visible())
+                self.assertTrue(page.locator(".listen-controls").is_hidden())
+                self.assertEqual(page.evaluate(AUDIT), [])
+                page.screenshot(path=f"/tmp/resources-{theme}-{width}.png", full_page=width == 320)
+                page.close()
 
     def test_narration_errors_and_unsupported_device(self):
         page = self.browser.new_page()

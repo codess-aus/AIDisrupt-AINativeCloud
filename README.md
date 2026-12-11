@@ -37,6 +37,15 @@ actual story length, and narrated chapters never advance before speech finishes.
 Pausing narration resumes from the unfinished sentence. Hidden tabs pause playback
 and stop sound; returning never starts audio automatically.
 
+**Recorded talk** in pitch mode narrates with the real recording
+(https://youtu.be/ewWp0LEwNBw) through the official, visible YouTube player
+(youtube-nocookie), loaded only when chosen. Play/Pause drives the video and the
+device voice is switched off. Slides follow the video once every chapter has a
+start time in `tools/recording_timings.yml`; until then, use Next. To capture times,
+open the site with `?timings`, turn on Recorded talk, press Next as each slide
+begins, then paste the generated list into that file. The Resources page embeds
+the same recording with the official guides behind each chapter.
+
 Both chapter listening and pitch narration share a remembered voice choice.
 The initial preference favours known female English voices, Australian first
 when available. Web Speech provides no standard gender metadata, so this is a

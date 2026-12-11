@@ -41,4 +41,8 @@ nav:
   - Follow one change all the way through: end-to-end.md
   - Start smaller on Monday: monday.md
   - Build smarter, together: finale.md
+  - Resources: resources.md
+extra:
+  recording:
+    youtube_id: ewWp0LEwNBw
 strict: true

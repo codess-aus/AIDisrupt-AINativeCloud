@@ -45,7 +45,8 @@ class Page(HTMLParser):
 
 
 def chapters():
-    return sorted(SOURCE.glob("*.md"))
+    # Numbered story chapters only; the Resources page carries the video instead.
+    return sorted(p for p in SOURCE.glob("*.md") if p.stem != "resources")
 
 
 def metadata(path):
@@ -141,6 +142,14 @@ class ContentTests(unittest.TestCase):
         modernisation = scripts["modernisation"]
         self.assertIn("model", " ".join(modernisation["paragraphs"]))
         self.assertNotIn(".NET", " ".join(modernisation["paragraphs"]))
+
+    def test_resources_page_embeds_recorded_talk(self):
+        text = (BUILD / "resources/index.html").read_text()
+        self.assertIn('src="https://www.youtube-nocookie.com/embed/ewWp0LEwNBw?rel=0"', text)
+        self.assertRegex(text, r'<iframe[^>]+title="[^"]+"')
+        self.assertIn("docs.github.com/en/copilot", text)
+        self.assertIn('href="../resources/"', (BUILD / "agents/index.html").read_text())
+        self.assertIn('data-recording="ewWp0LEwNBw"', (BUILD / "index.html").read_text())
 
     def test_runnable_examples(self):
         count = 0

@@ -286,7 +286,8 @@
     });
   }
   if (supported) {
-    document.querySelector(".listen-controls").hidden = false;
+    // Only numbered chapters can be read aloud; the Resources page has no story text.
+    document.querySelector(".listen-controls").hidden = currentChapter < 0;
     document.querySelector(".voice-controls").hidden = false;
     loadVoices();
     speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
@@ -306,6 +307,14 @@
   const pitch = $("#pitch"), pitchPlay = $("#pitch-play"), pitchStatus = $("#pitch-status");
   let chapterIndex = currentChapter, playing = false, narrated = false, speaking = false;
   let elapsed = 0, lastFrame = 0, frame = 0, opener = null, pitchRemainder = null;
+  // Recorded talk: the official YouTube player narrates instead of the device voice.
+  // Slides follow the video only when every chapter has a start time.
+  const recordingId = pitch.dataset.recording;
+  const recordingButton = $("#pitch-recording");
+  const timed = chapters.every(chapter => chapter.recording_start != null);
+  const capturing = new URLSearchParams(location.search).has("timings");
+  const captured = { [chapters[0]?.slug]: "0:00" }; // The talk opens on the first slide.
+  let recording = false, player = null, playerReady = false;
   const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   const totalDuration = chapters.reduce((total, chapter) => total + chapter.duration, 0);
   function updateProgress() {
@@ -316,7 +325,7 @@
   }
   function startPitchSpeech() {
     speaking = false;
-    if (!narrated || !playing) return;
+    if (!narrated || !playing || recording) return;
     speaking = true;
     const chapter = chapters[chapterIndex];
     const text = pitchRemainder || [chapter.pitch_title, ...chapter.pitch_paragraphs];
@@ -328,7 +337,62 @@
       pitchStatus.textContent = `Narration stopped (${error}). You can continue reading or choose another voice.`;
     });
   }
-  function showChapter(index) {
+  // Map the video position to the slide whose start time it has passed.
+  function recordingChapter(seconds) {
+    let index = 0;
+    chapters.forEach((chapter, i) => { if (seconds >= chapter.recording_start) index = i; });
+    return index;
+  }
+  function loadYouTube() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    return new Promise(resolve => {
+      const previous = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { previous?.(); resolve(window.YT); };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      document.head.append(script);
+    });
+  }
+  function createPlayer() {
+    loadYouTube().then(YT => {
+      player = new YT.Player("pitch-player", {
+        videoId: recordingId,
+        host: "https://www.youtube-nocookie.com",
+        playerVars: { rel: 0, playsinline: 1, start: Math.floor(chapters[chapterIndex].recording_start || 0) },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            if (recording && playing) player.playVideo();
+          },
+          // Keep the Play/Pause button honest when someone uses the video's own controls.
+          onStateChange: event => {
+            if (!recording) return;
+            if (event.data === YT.PlayerState.PLAYING && !playing) setPlaying(true);
+            if (event.data === YT.PlayerState.PAUSED && playing) setPlaying(false);
+          }
+        }
+      });
+    });
+  }
+  function setRecording(on) {
+    recording = on;
+    recordingButton.textContent = on ? "Recorded talk on" : "Recorded talk off";
+    recordingButton.setAttribute("aria-pressed", String(on));
+    $(".pitch-recording").hidden = !on;
+    $(".pitch-timings").hidden = !(on && capturing);
+    $("#pitch-narrate").disabled = on || !supported;
+    cancelSpeech();
+    speaking = false;
+    pitchRemainder = null;
+    if (on && !player) createPlayer();
+    if (!on && playerReady) player.pauseVideo();
+    if (on && playing && playerReady) player.playVideo();
+    pitchStatus.textContent = on
+      ? (timed ? "The recorded talk is narrating. Slides follow the video."
+               : "The recorded talk is narrating. Use Next to move through the slides.")
+      : "";
+  }
+  function showChapter(index, fromRecording = false) {
     cancelSpeech();
     speaking = false;
     pitchRemainder = null;
@@ -349,9 +413,16 @@
     $(".pitch-copy").scrollTop = 0;
     $("#pitch-prev").disabled = chapterIndex === 0;
     $("#pitch-next").disabled = chapterIndex === chapters.length - 1;
-    pitchStatus.textContent = "";
+    if (!recording) pitchStatus.textContent = "";
     updateProgress();
     if (chapterIndex === chapters.length - 1) motif(true);
+    if (recording && !fromRecording && playerReady) {
+      // A manual slide change jumps the video, or records a start time in capture mode.
+      if (capturing) {
+        captured[chapter.slug] = formatTime(player.getCurrentTime());
+        $("#pitch-timings").value = Object.entries(captured).map(([slug, time]) => `${slug}: "${time}"`).join("\n");
+      } else if (timed) player.seekTo(chapter.recording_start, true);
+    }
     if (playing) startPitchSpeech();
   }
   function setPlaying(on) {
@@ -363,12 +434,14 @@
       if (chapterIndex === chapters.length - 1 && elapsed >= chapters[chapterIndex].duration)
         showChapter(0);
       lastFrame = performance.now();
+      if (recording && playerReady) player.playVideo();
       startPitchSpeech();
       frame = requestAnimationFrame(tick);
     } else {
       if (speaking) pitchRemainder = speechQueue.slice(Math.max(0, speechIndex - 1));
       cancelSpeech();
       speaking = false;
+      if (recording && playerReady) player.pauseVideo();
     }
   }
   function tick(now) {
@@ -376,7 +449,13 @@
     elapsed += Math.max(0, (now - lastFrame) / 1000);
     lastFrame = now;
     updateProgress();
-    if (elapsed >= chapters[chapterIndex].duration && !speaking) {
+    if (recording) {
+      // The talk sets the pace: follow its timings, or wait for Next when there are none.
+      if (timed && playerReady && !capturing) {
+        const index = recordingChapter(player.getCurrentTime());
+        if (index !== chapterIndex) showChapter(index, true);
+      }
+    } else if (elapsed >= chapters[chapterIndex].duration && !speaking) {
       if (chapterIndex === chapters.length - 1) { setPlaying(false); return; }
       showChapter(chapterIndex + 1);
     }
@@ -400,6 +479,8 @@
   $("#pitch-prev").addEventListener("click", () => showChapter(chapterIndex - 1));
   $("#pitch-next").addEventListener("click", () => showChapter(chapterIndex + 1));
   pitchPlay.addEventListener("click", () => setPlaying(!playing));
+  if (recordingId) recordingButton.addEventListener("click", () => setRecording(!recording));
+  else recordingButton.hidden = true;
   $("#pitch-narrate").addEventListener("click", event => {
     narrated = !narrated;
     event.currentTarget.textContent = narrated ? "Narration on" : "Narration off";

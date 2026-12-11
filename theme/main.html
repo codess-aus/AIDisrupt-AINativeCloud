@@ -24,13 +24,14 @@
     <a class="wordmark" href="{{ nav.pages[0].url | url }}">AI Native Cloud<span>A GitHub developer story</span></a>
     <nav aria-label="Site navigation">
       <a href="{{ nav.pages[0].url | url }}#contents">Contents</a>
+      <a href="{{ 'resources/' | url }}">Resources</a>
       <button id="pitch-open" type="button" hidden>Play pitch</button>
       <button id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
     </nav>
   </header>
   <main id="story" tabindex="-1">
     <div class="chapter-heading">
-      <p class="eyebrow">Chapter {{ "%02d" | format(page.meta.chapter) }} / 26</p>
+      <p class="eyebrow">{% if page.meta.chapter %}Chapter {{ "%02d" | format(page.meta.chapter) }} / 26{% else %}Watch the talk{% endif %}</p>
       <h1>{{ page.title }}</h1>
       <p class="standfirst">{{ page.meta.description }}</p>
       <div class="listen-controls" hidden>
@@ -52,10 +53,20 @@
       </div>
       </details>
     </div>
+    {% if page.meta.video %}
+    <figure class="hero hero-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/{{ page.meta.video }}?rel=0"
+              title="{{ page.meta.video_title | e }}" loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <figcaption><a href="https://www.youtube.com/watch?v={{ page.meta.video }}">Watch on YouTube</a></figcaption>
+    </figure>
+    {% else %}
     <figure class="hero">
       <img src="{{ page.meta.hero | url }}" alt="{{ page.meta.alt | e }}"
            width="1600" height="900" fetchpriority="high">
     </figure>
+    {% endif %}
     <article class="chapter-body">
       {{ page.content }}
     </article>
@@ -88,7 +99,7 @@
     <p>Copilot features depend on your plan, usage allowance and organisation policy.</p>
   </footer>
   <script type="application/json" id="chapter-data">{{ chapters | tojson }}</script>
-  <dialog id="pitch" class="pitch" aria-labelledby="pitch-title">
+  <dialog id="pitch" class="pitch" aria-labelledby="pitch-title" data-recording="{{ config.extra.recording.youtube_id }}">
     <div class="pitch-top">
       <span id="pitch-count" role="status" aria-atomic="true"></span>
       <span id="pitch-time"></span>
@@ -98,6 +109,7 @@
     <div class="pitch-stage" tabindex="0" aria-label="Pitch artwork and story">
       <div class="pitch-art"><img id="pitch-image" alt="" width="1600" height="900"></div>
       <div class="pitch-copy">
+        <div class="pitch-recording" hidden><div id="pitch-player"></div></div>
         <h2 id="pitch-title" tabindex="-1"></h2>
         <div id="pitch-script"></div>
         <a id="pitch-link">Read the related chapter</a>
@@ -107,10 +119,13 @@
       <button id="pitch-prev" type="button">Previous</button>
       <button id="pitch-play" type="button" aria-pressed="false">Play</button>
       <button id="pitch-next" type="button">Next</button>
+      <button id="pitch-recording" type="button" aria-pressed="false">Recorded talk off</button>
       <button id="pitch-narrate" type="button" aria-pressed="false">Narration off</button>
       <label for="pitch-voice">Narrator voice</label>
       <select id="pitch-voice" data-voice-select></select>
       <span id="pitch-status" role="status"></span>
+      <label class="pitch-timings" for="pitch-timings" hidden>Slide timings for tools/recording_timings.yml
+        <textarea id="pitch-timings" readonly rows="6"></textarea></label>
     </div>
   </dialog>
   {% if page.meta.chapter == 1 %}

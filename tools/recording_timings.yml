@@ -1,0 +1,5 @@
+# Start time of each slide in the recorded talk (https://youtu.be/ewWp0LEwNBw),
+# as "m:ss". When every chapter has a time, pitch slides follow the recording.
+# To capture them: open the site with ?timings, Play pitch, turn on Recorded talk,
+# press Next as each slide begins, then paste the generated list here.
+{}
