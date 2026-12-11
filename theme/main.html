@@ -18,6 +18,7 @@
   <script src="{{ 'js/app.js' | url }}" defer></script>
 </head>
 <body data-chapter="{{ page.meta.chapter }}">
+  <canvas id="stardust" aria-hidden="true" hidden></canvas>
   <a class="skip-link" href="#story">Skip to the story</a>
   <header class="site-header">
     <a class="wordmark" href="{{ nav.pages[0].url | url }}">AI Native Cloud<span>A GitHub developer story</span></a>
@@ -54,7 +55,6 @@
     <figure class="hero">
       <img src="{{ page.meta.hero | url }}" alt="{{ page.meta.alt | e }}"
            width="1600" height="900" fetchpriority="high">
-      {% if page.meta.art_note %}<figcaption>{{ page.meta.art_note }}</figcaption>{% endif %}
     </figure>
     <article class="chapter-body">
       {{ page.content }}
@@ -85,7 +85,7 @@
   </main>
   <footer>
     <p>Building the AI Native Cloud · AI Disrupt Summit, Perth</p>
-    <p>No Azure subscription needed. Copilot features depend on your plan, usage allowance and organisation policy.</p>
+    <p>Copilot features depend on your plan, usage allowance and organisation policy.</p>
   </footer>
   <script type="application/json" id="chapter-data">{{ chapters | tojson }}</script>
   <dialog id="pitch" class="pitch" aria-labelledby="pitch-title">
@@ -100,7 +100,7 @@
       <div class="pitch-copy">
         <h2 id="pitch-title" tabindex="-1"></h2>
         <div id="pitch-script"></div>
-        <a id="pitch-link">Read this chapter and its examples</a>
+        <a id="pitch-link">Read the related chapter</a>
       </div>
     </div>
     <div class="pitch-controls">

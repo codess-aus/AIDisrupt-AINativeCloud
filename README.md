@@ -20,12 +20,17 @@ Copilot exercises depend on the reader's plan, policies and usage allowance.
 Cloud sessions and code review may incur usage charges.
 
 The site has light and dark modes, an eight-second skippable opening, a gentle
-hero glow and homepage thumbnail links to every chapter. Voice and atmosphere
+hero glow, a sparse three-layer stardust backdrop and homepage thumbnail links to every chapter. Voice and atmosphere
 settings stay tucked away until needed. Motion can be paused and follows the
-device's reduced-motion preference. Sound is opt-in, a brief transition motif
+device's reduced-motion preference. Stardust moves slowly with scroll depth,
+uses fewer particles on phones and stops in hidden tabs or while a dialog is open.
+Its low-opacity ceiling keeps reading text at least 7:1 against the background.
+Sound is opt-in, a brief transition motif
 rather than a continuous soundtrack.
 
-Play pitch presents all 26 chapters with their original uncropped artwork.
+Play pitch presents all 26 supplied images with their original uncropped artwork.
+Its dedicated spoken-only script in `tools/pitch_script.yml` follows the topic of
+each slide, rather than narrating website exercises, setup or navigation.
 Navigation works with Previous/Next or arrow keys; Space toggles playback when
 not on another control, and Escape closes the presentation. Timings follow the
 actual story length, and narrated chapters never advance before speech finishes.
@@ -49,8 +54,8 @@ mkdocs serve
 ```
 
 MkDocs builds the Markdown chapters in `site_src/` with the minimal theme in
-`theme/`. `tools/story_hooks.py` extracts pitch text from those same rendered
-chapters, keeping narration and the reading page in sync. The private presenter
+`theme/`. `tools/story_hooks.py` combines each chapter's artwork with its deck
+script and keeps chapter listening separate from pitch narration. The private presenter
 script in `docs/` is not part of the build.
 
 ```bash

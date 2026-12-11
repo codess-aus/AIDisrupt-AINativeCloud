@@ -100,13 +100,17 @@ class ContentTests(unittest.TestCase):
             self.assertNotRegex(text, r"(?i)\baz (?:login|group|deployment)\b|pip install|labs/")
         for html in BUILD.rglob("*.html"):
             text = html.read_text()
-            self.assertNotRegex(text, r"<canvas\b|id=\"(?:gate|meter-fill)\"")
+            self.assertNotRegex(text, r"id=\"(?:gate|meter-fill)\"")
+            self.assertIn('<canvas id="stardust" aria-hidden="true" hidden>', text)
+            self.assertNotRegex(text, r"(?i)no Azure subscription|no subscription is required|full lab setup")
             self.assertNotIn("How this page was verified", text)
             self.assertNotIn("<h3>Credits</h3>", text)
         self.assertFalse((BUILD / "speakerscript.md").exists())
 
-    def test_pitch_and_tiles_share_the_published_chapters(self):
+    def test_pitch_follows_deck_and_tiles_share_chapter_art(self):
         expected = sorted(chapters(), key=lambda path: metadata(path)["chapter"])
+        scripts = yaml.safe_load((ROOT / "tools/pitch_script.yml").read_text())
+        self.assertEqual(set(scripts), {path.stem for path in expected})
         for path in expected:
             html = BUILD / ("index.html" if path.stem == "index" else f"{path.stem}/index.html")
             text = html.read_text()
@@ -117,6 +121,12 @@ class ContentTests(unittest.TestCase):
             for chapter, source in zip(data, expected):
                 self.assertEqual(chapter["title"], metadata(source)["title"])
                 self.assertTrue(chapter["paragraphs"])
+                script = scripts[source.stem]
+                self.assertEqual(chapter["pitch_title"], script["title"])
+                self.assertEqual(chapter["pitch_paragraphs"], script["paragraphs"])
+                spoken = " ".join([chapter["pitch_title"], *chapter["pitch_paragraphs"]])
+                self.assertNotRegex(spoken, r"(?i)\b(?:labs?|exercises?|snippets?|website|chapter|click|setup|install)\b|\((?:pause|wait|beat)")
+                self.assertEqual(chapter["duration"], round(len(spoken.split()) * 60 / 125) + 4)
                 for key in ("hero", "url"):
                     target = (html.parent / chapter[key]).resolve()
                     self.assertTrue(target.exists(), chapter[key])
@@ -125,6 +135,9 @@ class ContentTests(unittest.TestCase):
                                     r"(?i)\((?:pause|wait|beat)|```|##|Try the idea")
         home = Page((BUILD / "index.html").read_text())
         self.assertEqual(len([image for image in home.images if image.get("loading") == "lazy"]), 26)
+        modernisation = scripts["modernisation"]
+        self.assertIn("model", " ".join(modernisation["paragraphs"]))
+        self.assertNotIn(".NET", " ".join(modernisation["paragraphs"]))
 
     def test_runnable_examples(self):
         count = 0

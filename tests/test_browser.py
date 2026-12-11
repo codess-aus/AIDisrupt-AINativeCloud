@@ -117,7 +117,8 @@ class BrowserTests(unittest.TestCase):
                         page.wait_for_function("document.querySelector('.hero img').complete")
                         page.evaluate("document.fonts.ready")
                         self.assertEqual(page.locator(".hero img").count(), 1)
-                        self.assertEqual(page.locator("canvas, dialog[open]").count(), 0)
+                        self.assertTrue(page.locator("#stardust").is_hidden())
+                        self.assertEqual(page.locator("dialog[open]").count(), 0)
                         self.assertEqual(page.evaluate(AUDIT), [])
                         self.assertEqual(page.locator("#listen").get_attribute("aria-pressed"), "false")
                 if width in (390, 1440):
@@ -279,6 +280,95 @@ class BrowserTests(unittest.TestCase):
         page.keyboard.press("Escape")
         self.assertEqual(page.locator(":focus").get_attribute("id"), "pitch-open")
         page.close()
+
+    def test_pitch_speaks_deck_script_not_website_activities(self):
+        page = self.browser.new_page(reduced_motion="reduce")
+        page.add_init_script(SPEECH)
+        page.goto(self.url + "modernisation/")
+        page.locator("#pitch-open").click()
+        page.locator("#pitch-narrate").click()
+        self.assertIn("measured decision", page.locator("#pitch-title").text_content())
+        page.evaluate("""() => {
+            for (let i=0; i<200; i++) currentUtterance.onend();
+        }""")
+        spoken = " ".join(page.evaluate("utterances"))
+        self.assertIn("Version prompts alongside code", spoken)
+        self.assertNotIn("GitHub Copilot", spoken)
+        self.assertNotRegex(spoken, r"(?i)\b(?:labs?|exercises?|website|chapter)\b")
+        expected = " ".join([page.locator("#pitch-title").text_content(),
+                             *page.locator("#pitch-script p").all_text_contents()])
+        self.assertEqual(" ".join(spoken.split()), " ".join(expected.split()))
+        page.close()
+
+    def test_stardust_moves_with_scroll_and_respects_pause_and_contrast(self):
+        for theme in ("light", "dark"):
+            for width in (390, 1440):
+                page = self.browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)
+                page.goto(self.url + "agents/")
+                page.clock.install()
+                page.clock.run_for(100)
+                dust = page.locator("#stardust")
+                self.assertTrue(dust.is_visible())
+                self.assertEqual(dust.get_attribute("aria-hidden"), "true")
+                self.assertEqual(dust.evaluate("el => getComputedStyle(el).pointerEvents"), "none")
+                before = dust.evaluate("el => el.toDataURL()")
+                page.clock.run_for(1000)
+                self.assertNotEqual(before, dust.evaluate("el => el.toDataURL()"))
+                before = dust.evaluate("el => el.toDataURL()")
+                page.evaluate("window.scrollTo(0, 500)")
+                page.clock.run_for(1000)
+                self.assertNotEqual(before, dust.evaluate("el => el.toDataURL()"))
+                # Composite actual canvas pixels over paper, then measure both text colours.
+                contrast = dust.evaluate("""canvas => {
+                  const rgb = text => text.match(/[\\d.]+/g).map(Number);
+                  const opacity = Number(getComputedStyle(canvas).opacity);
+                  const paper = rgb(getComputedStyle(document.body).backgroundColor);
+                  const ink = rgb(getComputedStyle(document.body).color);
+                  const accent = rgb(getComputedStyle(document.querySelector('a')).color);
+                  const light = values => values.map(v => v/255).map(v =>
+                    v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4)
+                    .reduce((sum,v,i) => sum + v*[.2126,.7152,.0722][i], 0);
+                  const ratio = (a,b) => (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                  const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+                  let minimum = 100;
+                  for(let i=0;i<pixels.length;i+=4) {
+                    if(!pixels[i+3]) continue;
+                    const alpha = pixels[i+3]/255 * opacity;
+                    const background = light(paper.map((value,j) => value*(1-alpha)+pixels[i+j]*alpha));
+                    minimum = Math.min(minimum, ratio(light(ink),background), ratio(light(accent),background));
+                  }
+                  return minimum;
+                }""")
+                self.assertGreaterEqual(contrast, 7)
+                page.evaluate("window.scrollTo(0, 0)")
+                page.locator("summary").click()
+                page.locator("#motion-toggle").click()
+                self.assertTrue(dust.is_hidden())
+                frozen = dust.evaluate("el => el.toDataURL()")
+                page.clock.run_for(1000)
+                self.assertEqual(frozen, dust.evaluate("el => el.toDataURL()"))
+                page.locator("#motion-toggle").click()
+                self.assertTrue(dust.is_visible())
+                page.locator("#pitch-open").click()
+                self.assertTrue(dust.is_hidden())
+                page.locator("#pitch-close").click()
+                self.assertTrue(dust.is_visible())
+                page.evaluate("""() => {
+                    Object.defineProperty(document, 'hidden', {configurable:true, value:true});
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+                self.assertTrue(dust.is_hidden())
+                page.evaluate("""() => {
+                    Object.defineProperty(document, 'hidden', {configurable:true, value:false});
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+                self.assertTrue(dust.is_visible())
+                page.clock.run_for(100)
+                page.locator(".hero").scroll_into_view_if_needed()
+                page.screenshot(path=f"/tmp/stardust-{theme}-{width}.png")
+                page.emulate_media(reduced_motion="reduce")
+                page.wait_for_function("document.querySelector('#stardust').hidden")
+                page.close()
 
     def test_pitch_reflows_at_large_text_and_both_themes(self):
         for theme in ("light", "dark"):

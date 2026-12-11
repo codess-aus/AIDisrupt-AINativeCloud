@@ -1,7 +1,12 @@
-"""Share published chapter prose with the gallery and pitch, never private notes."""
+"""Keep reading prose and deck narration distinct while sharing chapter artwork."""
 from html.parser import HTMLParser
+from pathlib import Path
 
 from mkdocs.utils import get_relative_url
+import yaml
+
+PITCH_SCRIPT = yaml.safe_load(
+    Path(__file__).with_name("pitch_script.yml").read_text(encoding="utf-8"))
 
 
 class StoryText(HTMLParser):
@@ -34,7 +39,8 @@ def on_page_context(context, page, nav, **kwargs):
     for chapter in nav.pages:
         parser = StoryText()
         parser.feed(chapter.content)
-        text = " ".join([chapter.title, *parser.paragraphs])
+        pitch = PITCH_SCRIPT[Path(chapter.file.src_uri).stem]
+        text = " ".join([pitch["title"], *pitch["paragraphs"]])
         chapters.append({
             "number": chapter.meta["chapter"],
             "title": chapter.title,
@@ -43,6 +49,8 @@ def on_page_context(context, page, nav, **kwargs):
             "alt": chapter.meta["alt"],
             "url": get_relative_url(chapter.url, page.url),
             "paragraphs": parser.paragraphs,
+            "pitch_title": pitch["title"],
+            "pitch_paragraphs": pitch["paragraphs"],
             "duration": round(len(text.split()) * 60 / 125) + 4,
         })
     context["chapters"] = chapters

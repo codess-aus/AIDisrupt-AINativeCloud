@@ -42,6 +42,7 @@
     motionButton.textContent = reduced.matches ? "Reduced motion on" : off ? "Resume gentle motion" : "Pause gentle motion";
     motionButton.setAttribute("aria-pressed", String(off));
     motionButton.disabled = reduced.matches;
+    document.dispatchEvent(new Event("atmospherechange"));
   }
   updateMotion();
   motionButton.addEventListener("click", () => {
@@ -50,6 +51,81 @@
   });
   document.querySelector(".atmosphere-controls").hidden = false;
   document.querySelector(".experience-settings").hidden = false;
+
+  // Three sparse depth layers drift with the scroll, behind both artwork and text.
+  const dust = $("#stardust"), dustContext = dust.getContext("2d");
+  if (dustContext) {
+    let width = 0, height = 0, particles = [], dustFrame = 0, lastDust = 0;
+    let dustTime = 0, scrollDepth = scrollY;
+    let palette = [];
+    function sizeDust() {
+      width = innerWidth;
+      height = innerHeight;
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      dust.width = Math.round(width * ratio);
+      dust.height = Math.round(height * ratio);
+      dustContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      particles = Array.from({ length: width < 600 ? 70 : 160 }, () => ({
+        x: Math.random() * width, y: Math.random() * height,
+        depth: 1 + Math.floor(Math.random() * 3),
+        phase: Math.random() * Math.PI * 2,
+      }));
+    }
+    function colourDust() {
+      const style = getComputedStyle(root);
+      palette = ["--trace-a", "--trace-b", "--trace-c"].map(key => style.getPropertyValue(key).trim());
+    }
+    function drawDust(now) {
+      if (lastDust && now - lastDust < 32) {
+        dustFrame = requestAnimationFrame(drawDust);
+        return;
+      }
+      const seconds = lastDust ? Math.min((now - lastDust) / 1000, .1) : 0;
+      lastDust = now;
+      dustTime += seconds;
+      scrollDepth += (scrollY - scrollDepth) * Math.min(1, seconds * 5);
+      dustContext.clearRect(0, 0, width, height);
+      for (const particle of particles) {
+        const depth = particle.depth;
+        const x = (particle.x + Math.sin(dustTime * .09 + particle.phase) * depth * 9 + width) % width;
+        const y = ((particle.y - dustTime * depth * 2 - scrollDepth * depth * .035) % height + height) % height;
+        const radius = .35 + depth * .35;
+        dustContext.fillStyle = palette[depth - 1];
+        dustContext.globalAlpha = .35 + depth * .2;
+        dustContext.beginPath();
+        dustContext.arc(x, y, radius, 0, Math.PI * 2);
+        dustContext.fill();
+        if (depth === 3) {
+          dustContext.globalAlpha *= .18;
+          dustContext.beginPath();
+          dustContext.arc(x, y, radius * 3, 0, Math.PI * 2);
+          dustContext.fill();
+        }
+      }
+      dustContext.globalAlpha = 1;
+      dustFrame = requestAnimationFrame(drawDust);
+    }
+    function syncDust() {
+      cancelAnimationFrame(dustFrame);
+      lastDust = 0;
+      const stopped = root.classList.contains("motion-off") || document.hidden
+        || document.querySelector("dialog[open]");
+      dust.hidden = Boolean(stopped);
+      if (!stopped) dustFrame = requestAnimationFrame(drawDust);
+    }
+    sizeDust();
+    colourDust();
+    syncDust();
+    addEventListener("resize", sizeDust);
+    document.addEventListener("atmospherechange", syncDust);
+    document.addEventListener("visibilitychange", syncDust);
+    new MutationObserver(colourDust).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    document.querySelectorAll("dialog").forEach(dialog => {
+      new MutationObserver(syncDust).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    });
+  } else {
+    console.warn("Stardust unavailable: this browser did not provide a canvas context.");
+  }
 
   // Sound is a brief five-note motif at transitions, never a continuous bed.
   const sound = { context: null, enabled: false };
@@ -238,7 +314,7 @@
     if (!narrated || !playing) return;
     speaking = true;
     const chapter = chapters[chapterIndex];
-    const text = pitchRemainder || [chapter.title, ...chapter.paragraphs];
+    const text = pitchRemainder || [chapter.pitch_title, ...chapter.pitch_paragraphs];
     pitchRemainder = null;
     speak(text, () => { speaking = false; }, error => {
       speaking = false;
@@ -250,14 +326,15 @@
   function showChapter(index) {
     cancelSpeech();
     speaking = false;
+    pitchRemainder = null;
     chapterIndex = Math.max(0, Math.min(chapters.length - 1, index));
     elapsed = 0;
     const chapter = chapters[chapterIndex];
     $("#pitch-count").textContent = `Chapter ${chapterIndex + 1} / ${chapters.length}`;
-    $("#pitch-title").textContent = chapter.title;
+    $("#pitch-title").textContent = chapter.pitch_title;
     $("#pitch-image").src = chapter.hero;
     $("#pitch-image").alt = chapter.alt;
-    $("#pitch-script").replaceChildren(...chapter.paragraphs.map(text => {
+    $("#pitch-script").replaceChildren(...chapter.pitch_paragraphs.map(text => {
       const paragraph = document.createElement("p");
       paragraph.textContent = text;
       return paragraph;

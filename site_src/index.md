@@ -16,9 +16,9 @@ This story follows an imaginary order-support assistant from a delightful demo t
 
 > The model brings the intelligence. The engineering makes it trustworthy.
 
-You don't need to provision anything to follow along. The examples use small pieces of Python and JavaScript, ordinary Git workflows and prompts you can adapt. The runnable snippets use the standard library only. Save a Python example as `example.py` and run `python3 example.py`; JavaScript examples run as `node example.js`.
+The examples use small pieces of Python and JavaScript, ordinary Git workflows and prompts you can adapt. Save a Python example as `example.py` and run `python3 example.py`; JavaScript examples run as `node example.js`.
 
-The GitHub Copilot app is available across Copilot plans, subject to organisational policy. Cloud work and code review have their own entitlements and usage charges. Every Copilot interaction here is optional: you can read the brief, inspect the example and reason about the outcome without an account. There is no Azure subscription, model API key or full lab setup.
+The GitHub Copilot app is available across Copilot plans, subject to organisational policy. Cloud work and code review have their own entitlements and usage charges.
 
 ## Choose your thread {#contents}
 
@@ -28,8 +28,8 @@ Start with [the GitHub Copilot app](copilot-app.md), [cloud agents](cloud-agent.
 [code review](review.md) or [app modernisation](modernisation.md). Or explore the
 visual chapter collection below.
 
-Prefer to sit back? **Play pitch** opens the story as a presentation, using the
-same chapter text and artwork. Turn narration on only if you want it, and choose
+Prefer to sit back? **Play pitch** presents the slide deck with its own
+spoken story, focused on the ideas in each image. Turn narration on only if you want it, and choose
 your narrator voice. You can pause, move between chapters or return to reading at
 any point. The suggested timings allow a conversational pace rather than a fixed
 talk deadline.
