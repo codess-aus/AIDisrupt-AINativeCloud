@@ -135,7 +135,6 @@ dialog::backdrop { background: #100b18e6; }
 .pitch-copy h2 { font-size: clamp(1.7rem, 3vw, 2.8rem); line-height: 1.25; font-weight: 600; margin: 0 0 1.5rem; }
 #pitch-script p { margin: 0 0 1.5rem; }
 .pitch-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding-top: .5rem; font-size: 1rem; }
-.pitch-controls select { max-width: 20rem; flex: 1 1 12rem; }
 #pitch-status { flex-basis: 100%; }
 #pitch-status:empty { display: none; }
 .intro {
@@ -193,8 +192,5 @@ dialog::backdrop { background: #100b18e6; }
   .chapter-heading { margin-top: 1rem; }
 }
 
-/* Recorded talk: a responsive 16:9 YouTube player, on the Resources page and in pitch mode. */
-.hero-video iframe, .pitch-recording iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: .5rem; background: #000; }
-.pitch-recording { margin-bottom: 1.5rem; }
-.pitch-timings { display: grid; gap: .4rem; flex-basis: 100%; }
-.pitch-timings textarea { font: 1rem/1.5 ui-monospace, monospace; }
+/* The Resources video stays independent of the pitch audio. */
+.hero-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: .5rem; background: #000; }

@@ -38,6 +38,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+        if tag == "audio" and attrs.get("src"):
+            self.links.append(attrs["src"])
 
     def handle_endtag(self, tag):
         if tag == "figure":
@@ -105,7 +107,7 @@ class ContentTests(unittest.TestCase):
             self.assertIn('<canvas id="stardust" aria-hidden="true" hidden>', text)
             # Setup disclaimers should simply be absent, not announced.
             self.assertNotRegex(text, r"(?i)subscription|don't need Azure|no Azure|requires no|"
-                                      r"full lab|api key|without provisioning|nothing needs to be deployed|"
+                                      r"full lab|without provisioning|nothing needs to be deployed|"
                                       r"requires no Copilot access|not a prerequisite")
             self.assertNotIn("How this page was verified", text)
             self.assertNotIn("<h3>Credits</h3>", text)
@@ -113,8 +115,12 @@ class ContentTests(unittest.TestCase):
 
     def test_pitch_follows_deck_and_tiles_share_chapter_art(self):
         expected = sorted(chapters(), key=lambda path: metadata(path)["chapter"])
-        scripts = yaml.safe_load((ROOT / "tools/pitch_script.yml").read_text())
-        self.assertEqual(set(scripts), {path.stem for path in expected})
+        notes = (ROOT / "docs/speakerscript.md").read_text()
+        starts = [int(minutes) * 60 + int(seconds) for minutes, seconds in
+                  re.findall(r"^## Slide \d+: .+ \[(\d+):(\d\d)–", notes, re.M)]
+        spoken = " ".join(line for line in notes.splitlines()[1:]
+                          if not line.startswith(("## Slide", "*Saturday", "---"))).split()
+        self.assertEqual(len(starts), 27)
         for path in expected:
             html = BUILD / ("index.html" if path.stem == "index" else f"{path.stem}/index.html")
             text = html.read_text()
@@ -125,23 +131,26 @@ class ContentTests(unittest.TestCase):
             for chapter, source in zip(data, expected):
                 self.assertEqual(chapter["title"], metadata(source)["title"])
                 self.assertTrue(chapter["paragraphs"])
-                script = scripts[source.stem]
-                self.assertEqual(chapter["pitch_title"], script["title"])
-                self.assertEqual(chapter["pitch_paragraphs"], script["paragraphs"])
-                spoken = " ".join([chapter["pitch_title"], *chapter["pitch_paragraphs"]])
-                self.assertNotRegex(spoken, r"(?i)\b(?:labs?|exercises?|snippets?|website|chapter|click|setup|install)\b|\((?:pause|wait|beat)")
-                self.assertEqual(chapter["duration"], round(len(spoken.split()) * 60 / 125) + 4)
                 for key in ("hero", "url"):
                     target = (html.parent / chapter[key]).resolve()
                     self.assertTrue(target.exists(), chapter[key])
-                self.assertGreater(chapter["duration"], 30)
                 self.assertNotRegex(" ".join(chapter["paragraphs"]),
                                     r"(?i)\((?:pause|wait|beat)|```|##|Try the idea")
+            slides = json.loads(re.search(
+                r'<script type="application/json" id="pitch-data">(.*?)</script>',
+                text, re.S).group(1))
+            self.assertEqual([slide["start"] for slide in slides], starts)
+            self.assertEqual([slide["chapter"] for slide in slides],
+                             [*range(1, 21), 22, 21, 23, 24, 25, 26, 26])
+            self.assertEqual(" ".join(paragraph for slide in slides
+                                      for paragraph in slide["paragraphs"]).split(), spoken)
+            self.assertNotIn("Saturday 12 December", text)
+            for slide in slides:
+                chapter = data[slide["chapter"] - 1]
+                self.assertEqual(slide["hero"], chapter["hero"])
+                self.assertEqual(slide["url"], chapter["url"])
         home = Page((BUILD / "index.html").read_text())
         self.assertEqual(len([image for image in home.images if image.get("loading") == "lazy"]), 26)
-        modernisation = scripts["modernisation"]
-        self.assertIn("model", " ".join(modernisation["paragraphs"]))
-        self.assertNotIn(".NET", " ".join(modernisation["paragraphs"]))
 
     def test_resources_page_embeds_recorded_talk(self):
         text = (BUILD / "resources/index.html").read_text()
@@ -149,7 +158,12 @@ class ContentTests(unittest.TestCase):
         self.assertRegex(text, r'<iframe[^>]+title="[^"]+"')
         self.assertIn("docs.github.com/en/copilot", text)
         self.assertIn('href="../resources/"', (BUILD / "agents/index.html").read_text())
-        self.assertIn('data-recording="ewWp0LEwNBw"', (BUILD / "index.html").read_text())
+
+    def test_pitch_publishes_the_original_recording(self):
+        source = ROOT / "assets/AI Disrupt - Building the AI Native Cloud.m4a"
+        self.assertTrue((BUILD / "audio/pitch.m4a").read_bytes() == source.read_bytes())
+        self.assertIn('id="pitch-audio" src="audio/pitch.m4a"', (BUILD / "index.html").read_text())
+        self.assertIn('id="pitch-audio" src="../audio/pitch.m4a"', (BUILD / "agents/index.html").read_text())
 
     def test_runnable_examples(self):
         count = 0

@@ -5,7 +5,7 @@ video: ewWp0LEwNBw
 video_title: "Recording of the AI Native Cloud talk"
 ---
 
-This is the recording of the talk this story grew from. Watch it end to end, or open **Play pitch** and turn on **Recorded talk** to hear it alongside the slides.
+This is the recording of the talk this story grew from. Watch it here, or open **Play pitch** to hear the recording alongside the slides.
 
 ## Start with GitHub Copilot
 

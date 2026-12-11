@@ -28,25 +28,21 @@ Its low-opacity ceiling keeps reading text at least 7:1 against the background.
 Sound is opt-in, a brief transition motif
 rather than a continuous soundtrack.
 
-Play pitch presents all 26 supplied images with their original uncropped artwork.
-Its dedicated spoken-only script in `tools/pitch_script.yml` follows the topic of
-each slide, rather than narrating website exercises, setup or navigation.
-Navigation works with Previous/Next or arrow keys; Space toggles playback when
-not on another control, and Escape closes the presentation. Timings follow the
-actual story length, and narrated chapters never advance before speech finishes.
-Pausing narration resumes from the unfinished sentence. Hidden tabs pause playback
-and stop sound; returning never starts audio automatically.
+Play pitch presents the 27 timed sections of the recorded talk, using the
+site's supplied artwork without cropping it.
+The original talk audio in `assets/AI Disrupt - Building the AI Native Cloud.m4a`
+is the only pitch narration. MkDocs publishes it without duplicating it in the
+repository. The recording loads when playback starts. Play/Pause controls it,
+Space toggles playback when not on another control, and Escape closes the
+presentation. Closing or hiding the presentation pauses the audio.
 
-**Recorded talk** in pitch mode narrates with the real recording
-(https://youtu.be/ewWp0LEwNBw) through the official, visible YouTube player
-(youtube-nocookie), loaded only when chosen. Play/Pause drives the video and the
-device voice is switched off. Slides follow the video once every chapter has a
-start time in `tools/recording_timings.yml`; until then, use Next. To capture times,
-open the site with `?timings`, turn on Recorded talk, press Next as each slide
-begins, then paste the generated list into that file. The Resources page embeds
-the same recording with the official guides behind each chapter.
+Pitch mode shows the spoken text and follows the start times from the presenter
+script. Previous/Next and the arrow keys seek to each slide's start. The recap
+and thank-you slides share the finale artwork without adding another reading
+chapter. The Resources page still embeds the YouTube video and links to the
+official guides.
 
-Both chapter listening and pitch narration share a remembered voice choice.
+Reading a chapter aloud outside pitch mode still uses a remembered device voice.
 The initial preference favours known female English voices, Australian first
 when available. Web Speech provides no standard gender metadata, so this is a
 voice-name heuristic, not a guarantee. Readers can choose another installed voice;
@@ -64,8 +60,9 @@ mkdocs serve
 
 MkDocs builds the Markdown chapters in `site_src/` with the minimal theme in
 `theme/`. `tools/story_hooks.py` combines each chapter's artwork with its deck
-script and keeps chapter listening separate from pitch narration. The private presenter
-script in `docs/` is not part of the build.
+script and keeps chapter listening separate from pitch narration. Only spoken
+text, slide titles and cue times are taken from the presenter notes for pitch
+mode. The source document, event notes and directions aren't published.
 
 ```bash
 mkdocs build --strict

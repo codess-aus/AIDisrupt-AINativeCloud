@@ -1,4 +1,5 @@
 """Exercise the actual build at the GitHub Pages base path in Chromium."""
+import re
 import tempfile
 import threading
 import unittest
@@ -6,7 +7,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "AIDisrupt-AINativeCloud"
@@ -72,6 +73,30 @@ AUDIT = """() => {
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
+
+    def do_GET(self):
+        byte_range = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        audio = Path(self.translate_path(self.path))
+        if not byte_range or audio.suffix != ".m4a" or not audio.is_file():
+            return super().do_GET()
+        # SimpleHTTPRequestHandler does not serve the byte ranges needed by media seeks.
+        size = audio.stat().st_size
+        start = int(byte_range[1])
+        end = min(int(byte_range[2]) if byte_range[2] else size - 1, size - 1)
+        if start > end:
+            self.send_response(416)
+            self.send_header("Content-Range", f"bytes */{size}")
+            self.end_headers()
+            return
+        self.send_response(206)
+        self.send_header("Content-Type", "audio/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.end_headers()
+        with audio.open("rb") as stream:
+            stream.seek(start)
+            self.wfile.write(stream.read(end - start + 1))
 
     def handle(self):
         try:
@@ -239,66 +264,39 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("modernisation", page.url)
         page.close()
 
-    def test_pitch_voice_waits_for_speech_and_keyboard_navigation(self):
-        page = self.browser.new_page()
-        page.add_init_script(SPEECH)
-        page.goto(self.url + "agents/")
-        page.clock.install()
-        page.locator("#pitch-open").click()
-        self.assertTrue(page.locator("#pitch").is_visible())
-        self.assertEqual(page.locator("#pitch-play").text_content(), "Pause")
-        self.assertEqual(page.evaluate("utterances.length"), 0)
-        page.locator("#pitch-narrate").click()
-        self.assertEqual(page.evaluate("currentUtterance.voice.voiceURI"), "karen")
-        original = page.locator("#pitch-count").text_content()
-        page.clock.run_for(300000)
-        self.assertEqual(page.locator("#pitch-count").text_content(), original)
-        first = page.evaluate("currentUtterance.text")
-        page.evaluate("currentUtterance.onend()")
-        second = page.evaluate("currentUtterance.text")
-        self.assertNotEqual(first, second)
-        page.locator("#pitch-play").click()
-        page.locator("#pitch-play").click()
-        self.assertEqual(page.evaluate("currentUtterance.text"), second)
-        page.evaluate("""() => {
-            for (let i=0; i<200; i++) currentUtterance.onend();
-        }""")
-        page.clock.run_for(40)
-        self.assertNotEqual(page.locator("#pitch-count").text_content(), original)
-        page.locator("#pitch-play").click()
-        page.locator("#pitch-title").focus()
-        page.keyboard.press("ArrowRight")
-        self.assertIn("6 / 26", page.locator("#pitch-count").text_content())
-        page.keyboard.press("ArrowLeft")
-        self.assertIn("5 / 26", page.locator("#pitch-count").text_content())
-        page.locator("#pitch-voice").select_option("samantha")
-        self.assertEqual(page.locator("#narrator").input_value(), "samantha")
-        for number in range(6, 27):
-            page.locator("#pitch-next").click()
-            self.assertIn(f"{number} / 26", page.locator("#pitch-count").text_content())
-            self.assertGreater(len(page.locator("#pitch-script").text_content()), 100)
-        self.assertTrue(page.locator("#pitch-next").is_disabled())
-        page.keyboard.press("Escape")
-        self.assertEqual(page.locator(":focus").get_attribute("id"), "pitch-open")
-        page.close()
-
-    def test_pitch_speaks_deck_script_not_website_activities(self):
+    def test_pitch_plays_only_the_recording_and_keeps_keyboard_navigation(self):
         page = self.browser.new_page(reduced_motion="reduce")
         page.add_init_script(SPEECH)
-        page.goto(self.url + "modernisation/")
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
+        page.goto(self.url)
+        self.assertFalse(any(url.endswith(".m4a") for url in requests))
         page.locator("#pitch-open").click()
-        page.locator("#pitch-narrate").click()
-        self.assertIn("measured decision", page.locator("#pitch-title").text_content())
-        page.evaluate("""() => {
-            for (let i=0; i<200; i++) currentUtterance.onend();
-        }""")
-        spoken = " ".join(page.evaluate("utterances"))
-        self.assertIn("Version prompts alongside code", spoken)
-        self.assertNotIn("GitHub Copilot", spoken)
-        self.assertNotRegex(spoken, r"(?i)\b(?:labs?|exercises?|website|chapter)\b")
-        expected = " ".join([page.locator("#pitch-title").text_content(),
-                             *page.locator("#pitch-script p").all_text_contents()])
-        self.assertEqual(" ".join(spoken.split()), " ".join(expected.split()))
+        audio = page.locator("#pitch-audio")
+        play = page.locator("#pitch-play")
+        page.wait_for_function("document.querySelector('#pitch-audio').currentTime >= 1")
+        expect(play).to_have_text("Pause")
+        self.assertGreater(audio.evaluate("el => el.duration"), 1100)
+        self.assertGreater(page.locator("#pitch-progress").evaluate("el => el.value"), 0)
+        self.assertEqual(page.locator("#pitch select, #pitch iframe, #pitch-narrate, #pitch-recording").count(), 0)
+        self.assertFalse(any("youtube" in url for url in requests))
+        self.assertEqual(page.evaluate("utterances.length"), 0)
+        expect(page.locator("#pitch-count")).to_have_text("Slide 1 / 27")
+        play.click()
+        expect(play).to_have_text("Play")
+        page.locator("#pitch-title").focus()
+        page.keyboard.press("ArrowRight")
+        expect(page.locator("#pitch-count")).to_have_text("Slide 2 / 27")
+        self.assertAlmostEqual(audio.evaluate("el => el.currentTime"), 54, places=1)
+        page.keyboard.press("ArrowLeft")
+        expect(page.locator("#pitch-count")).to_have_text("Slide 1 / 27")
+        self.assertEqual(audio.evaluate("el => el.currentTime"), 0)
+        page.keyboard.press("Space")
+        page.wait_for_function("document.querySelector('#pitch-audio').currentTime > 0")
+        page.keyboard.press("Escape")
+        expect(page.locator("#pitch")).not_to_be_visible()
+        page.wait_for_function("document.querySelector('#pitch-audio').paused")
+        expect(page.locator("#pitch-open")).to_be_focused()
         page.close()
 
     def test_stardust_moves_with_scroll_and_respects_pause_and_contrast(self):
@@ -383,7 +381,7 @@ class BrowserTests(unittest.TestCase):
                 page.wait_for_function("document.querySelector('#pitch-image').naturalWidth > 0")
                 self.assertEqual(page.evaluate(AUDIT), [])
                 page.screenshot(path=f"/tmp/gentle-pitch-{theme}-{width}.png")
-                for selector in ("#pitch-close", "#pitch-next", "#pitch-voice", "#pitch-link"):
+                for selector in ("#pitch-close", "#pitch-next", "#pitch-play", "#pitch-link"):
                     page.locator(selector).focus()
                     self.assertEqual(page.locator(":focus").get_attribute("id"), selector[1:])
                 stage = page.locator(".pitch-stage").bounding_box()
@@ -427,62 +425,50 @@ class BrowserTests(unittest.TestCase):
                 page.screenshot(path=f"/tmp/gentle-gallery-{theme}-{width}.png")
                 page.close()
 
-    def test_pitch_silent_playback_end_and_hidden_tab_pause(self):
-        page = self.browser.new_page()
-        page.add_init_script(SPEECH)
-        page.goto(self.url + "monday/")
-        page.clock.install()
+    def test_pitch_follows_cues_and_pauses_in_hidden_tabs(self):
+        page = self.browser.new_page(reduced_motion="reduce")
+        page.goto(self.url + "agents/")
         page.locator("#pitch-open").click()
-        duration = page.evaluate("JSON.parse(document.querySelector('#chapter-data').textContent)[24].duration")
-        page.clock.run_for((duration + 1) * 1000)
-        self.assertIn("26 / 26", page.locator("#pitch-count").text_content())
-        duration = page.evaluate("JSON.parse(document.querySelector('#chapter-data').textContent)[25].duration")
-        page.clock.run_for((duration + 1) * 1000)
-        self.assertEqual(page.locator("#pitch-play").text_content(), "Play")
-        page.locator("#pitch-play").click()
-        self.assertIn("1 / 26", page.locator("#pitch-count").text_content())
+        count = page.locator("#pitch-count")
+        audio = page.locator("#pitch-audio")
+        expect(count).to_have_text("Slide 4 / 27")
+        page.wait_for_function("document.querySelector('#pitch-audio').currentTime > 129")
+        audio.evaluate("el => { el.currentTime = 185.5; }")
+        expect(count).to_have_text("Slide 5 / 27")
         page.evaluate("""() => {
             Object.defineProperty(document, 'hidden', {configurable:true, value:true});
             document.dispatchEvent(new Event('visibilitychange'));
         }""")
-        self.assertEqual(page.locator("#pitch-play").text_content(), "Play")
-        self.assertEqual(page.evaluate("utterances.length"), 0)
+        expect(page.locator("#pitch-play")).to_have_text("Play")
+        self.assertTrue(audio.evaluate("el => el.paused"))
+        page.locator("#pitch-next").click()
+        expect(count).to_have_text("Slide 6 / 27")
+        self.assertAlmostEqual(audio.evaluate("el => el.currentTime"), 235, places=1)
+        page.locator("#pitch-prev").click()
+        expect(count).to_have_text("Slide 5 / 27")
+        self.assertAlmostEqual(audio.evaluate("el => el.currentTime"), 186, places=1)
+
+        page.evaluate("delete document.hidden")
+        audio.evaluate("el => { el.currentTime = 1171.8; }")
+        page.locator("#pitch-play").click()
+        expect(count).to_have_text("Slide 27 / 27")
+        expect(page.locator("#pitch-next")).to_be_disabled()
+        page.wait_for_function("document.querySelector('#pitch-audio').ended")
+        expect(page.locator("#pitch-play")).to_have_text("Play")
+        page.locator("#pitch-play").click()
+        expect(count).to_have_text("Slide 1 / 27")
         page.close()
 
-    def test_recorded_talk_drives_pitch_without_device_voice(self):
-        page = self.browser.new_page()
-        page.add_init_script(SPEECH)
-        # A stand-in for the YouTube IFrame API, so the test needs no network.
-        page.add_init_script("""
-            window.ytCalls = [];
-            window.YT = {PlayerState: {PLAYING: 1, PAUSED: 2}, Player: class {
-                constructor(id, options) {
-                    window.ytOptions = options; window.ytPlayer = this; this.time = 0;
-                    setTimeout(() => options.events.onReady());
-                }
-                playVideo() { ytCalls.push('play'); }
-                pauseVideo() { ytCalls.push('pause'); }
-                seekTo(seconds) { ytCalls.push('seek ' + seconds); this.time = seconds; }
-                getCurrentTime() { return this.time; }
-            }};
-        """)
+    def test_pitch_reports_audio_errors_without_falling_back_to_speech(self):
+        page = self.browser.new_page(reduced_motion="reduce")
+        page.add_init_script("delete window.speechSynthesis")
+        page.route("**/audio/pitch.m4a", lambda route: route.abort())
         page.goto(self.url + "agents/")
         page.locator("#pitch-open").click()
-        page.locator("#pitch-recording").click()
-        self.assertEqual(page.locator("#pitch-recording").get_attribute("aria-pressed"), "true")
-        self.assertIsNone(page.locator(".pitch-recording").get_attribute("hidden"))
-        self.assertTrue(page.locator("#pitch-narrate").is_disabled())
-        page.wait_for_function("ytCalls.includes('play')")
-        self.assertEqual(page.evaluate("ytOptions.videoId"), "ewWp0LEwNBw")
-        self.assertEqual(page.evaluate("ytOptions.host"), "https://www.youtube-nocookie.com")
-        self.assertEqual(page.evaluate("utterances.length"), 0)
-        page.locator("#pitch-play").click()
-        self.assertEqual(page.evaluate("ytCalls.at(-1)"), "pause")
-        page.locator("#pitch-play").click()
-        page.evaluate("ytOptions.events.onStateChange({data: 2})")
-        self.assertEqual(page.locator("#pitch-play").text_content(), "Play")
-        page.keyboard.press("Escape")
-        self.assertEqual(page.evaluate("ytCalls.at(-1)"), "pause")
+        expect(page.locator("#pitch-status")).to_contain_text("The recording couldn't play.")
+        expect(page.locator("#pitch-play")).to_have_text("Play")
+        page.locator("#pitch-next").click()
+        expect(page.locator("#pitch-count")).to_have_text("Slide 5 / 27")
         page.close()
 
     def test_resources_page_reflows_with_video(self):
@@ -512,9 +498,6 @@ class BrowserTests(unittest.TestCase):
         page.add_init_script("delete window.speechSynthesis")
         page.goto(self.url)
         self.assertTrue(page.locator("#listen").is_hidden())
-        page.locator("#pitch-open").click()
-        self.assertTrue(page.locator("#pitch-narrate").is_disabled())
-        self.assertEqual(page.locator("#pitch-play").text_content(), "Pause")
         page.close()
 
 
