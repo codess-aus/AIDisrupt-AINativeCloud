@@ -44,8 +44,8 @@ the Awesome Copilot Learning Hub and Microsoft Learn's GitHub Agentic Developer
 learning paths.
 
 Reading a chapter aloud outside pitch mode still uses a remembered device voice.
-The initial preference favours known female English voices, Australian first
-when available. Web Speech provides no standard gender metadata, so this is a
+The default is Microsoft Michelle Online (Natural), then a female Irish voice
+(such as Microsoft Emily or Apple Moira), then other known female English voices. Web Speech provides no standard gender metadata, so this is a
 voice-name heuristic, not a guarantee. Readers can choose another installed voice;
 missing voices are reported rather than silently presented as the saved choice.
 Narration is opt-in and reads only the visible story, never code or exercises.

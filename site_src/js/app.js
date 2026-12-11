@@ -188,17 +188,26 @@
   const voiceKey = voice => voice.voiceURI || `${voice.name}|${voice.lang}`;
   // Web Speech has no gender field. Prefer known female voice names; never
   // label an unknown voice as female, and keep the reader's explicit choice.
-  const femaleNames = /\b(karen|catherine|natasha|hayley|matilda|olivia|samantha|victoria|zira|susan|jenny|aria|sonia|libby|moira|tessa|serena|ava|allison|salli|joanna|sara|female)\b/i;
+  const femaleNames = /\b(michelle|emily|orla|karen|catherine|natasha|hayley|matilda|olivia|samantha|victoria|zira|susan|jenny|aria|sonia|libby|moira|tessa|serena|ava|allison|salli|joanna|sara|female)\b/i;
+  // Default order: Microsoft Michelle Online (Natural), then a female Irish
+  // voice (for example Microsoft Emily or Apple Moira), then other female voices.
+  const isMichelle = voice => /michelle online.*natural/i.test(voice.name);
+  const isIrishFemale = voice => /^en-IE$/i.test(voice.lang.replace("_", "-")) && femaleNames.test(voice.name);
   function loadVoices() {
     const previous = selectedVoice;
-    voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
+    voices = speechSynthesis.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang));
     const saved = storage.get("ainc-voice");
-    const rank = voice => (femaleNames.test(voice.name) ? 100 : 0)
+    const rank = voice => (isMichelle(voice) ? 10000 : 0)
+      + (isIrishFemale(voice) ? 1000 : 0)
+      + (femaleNames.test(voice.name) ? 100 : 0)
       + (/^en-AU$/i.test(voice.lang) ? 10 : 0)
       + (/natural|premium|enhanced|neural/i.test(voice.name) ? 3 : 0);
     voices.sort((a, b) => rank(b) - rank(a));
+    // Without a saved choice, always take the best-ranked voice, because
+    // online voices such as Michelle often arrive after the first load.
     selectedVoice = voices.find(voice => voiceKey(voice) === saved)
-      || voices.find(voice => voiceKey(voice) === voiceKey(previous || {})) || voices[0] || null;
+      || (saved ? voices.find(voice => voiceKey(voice) === voiceKey(previous || {})) : null)
+      || voices[0] || null;
     narrator.replaceChildren(...voices.map(voice => new Option(`${voice.name} (${voice.lang})`, voiceKey(voice))));
     if (selectedVoice) narrator.value = voiceKey(selectedVoice);
     else narrator.add(new Option("No English voices available", ""));

@@ -214,6 +214,20 @@ class BrowserTests(unittest.TestCase):
         page.goto(self.url + "agents/")
         page.locator("summary").click()
         self.assertEqual(page.locator("#narrator").input_value(), "karen")
+        # Michelle Online (Natural) wins when present; a female Irish voice is next.
+        page.evaluate("""() => {
+            voiceList = [...voiceList,
+                {name:'Microsoft Connor Online (Natural) - English (Ireland)', lang:'en-IE', voiceURI:'connor'},
+                {name:'Microsoft Emily Online (Natural) - English (Ireland)', lang:'en-IE', voiceURI:'emily'}];
+            speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+        }""")
+        self.assertEqual(page.locator("#narrator").input_value(), "emily")
+        page.evaluate("""() => {
+            voiceList = [...voiceList,
+                {name:'Microsoft Michelle Online (Natural) - English (United States)', lang:'en-US', voiceURI:'michelle'}];
+            speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+        }""")
+        self.assertEqual(page.locator("#narrator").input_value(), "michelle")
         page.locator("#narrator").select_option("samantha")
         page.locator("#listen").click()
         self.assertEqual(page.evaluate("currentUtterance.voice.voiceURI"), "samantha")
