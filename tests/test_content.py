@@ -1,4 +1,5 @@
 """Check the published chapter contract and run the actual short code examples."""
+import json
 import re
 import shutil
 import subprocess
@@ -19,19 +20,28 @@ BUILD = ROOT / "site"
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
-        self.images, self.links, self.ids, self.h1 = [], [], set(), 0
+        self.images, self.heroes, self.links, self.ids, self.h1 = [], [], [], set(), 0
+        self.in_hero = False
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "figure" and attrs.get("class") == "hero":
+            self.in_hero = True
         if tag == "img":
             self.images.append(attrs)
+            if self.in_hero:
+                self.heroes.append(attrs)
         if tag == "h1":
             self.h1 += 1
         if attrs.get("id"):
             self.ids.add(attrs["id"])
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+
+    def handle_endtag(self, tag):
+        if tag == "figure":
+            self.in_hero = False
 
 
 def chapters():
@@ -66,9 +76,9 @@ class ContentTests(unittest.TestCase):
             self.assertTrue(meta["alt"], path.name)
             html = BUILD / ("index.html" if path.stem == "index" else f"{path.stem}/index.html")
             page = Page(html.read_text())
-            self.assertEqual(len(page.images), 1, path.name)
+            self.assertEqual(len(page.heroes), 1, path.name)
             self.assertEqual(page.h1, 1, path.name)
-            self.assertEqual(page.images[0]["alt"], meta["alt"])
+            self.assertEqual(page.heroes[0]["alt"], meta["alt"])
 
     def test_all_built_local_links_resolve(self):
         for html in BUILD.rglob("*.html"):
@@ -90,10 +100,31 @@ class ContentTests(unittest.TestCase):
             self.assertNotRegex(text, r"(?i)\baz (?:login|group|deployment)\b|pip install|labs/")
         for html in BUILD.rglob("*.html"):
             text = html.read_text()
-            self.assertNotRegex(text, r"<(?:canvas|dialog)\b|id=\"(?:gate|pitch|meter-fill)\"")
+            self.assertNotRegex(text, r"<canvas\b|id=\"(?:gate|meter-fill)\"")
             self.assertNotIn("How this page was verified", text)
             self.assertNotIn("<h3>Credits</h3>", text)
         self.assertFalse((BUILD / "speakerscript.md").exists())
+
+    def test_pitch_and_tiles_share_the_published_chapters(self):
+        expected = sorted(chapters(), key=lambda path: metadata(path)["chapter"])
+        for path in expected:
+            html = BUILD / ("index.html" if path.stem == "index" else f"{path.stem}/index.html")
+            text = html.read_text()
+            data = json.loads(re.search(
+                r'<script type="application/json" id="chapter-data">(.*?)</script>',
+                text, re.S).group(1))
+            self.assertEqual(len(data), 26)
+            for chapter, source in zip(data, expected):
+                self.assertEqual(chapter["title"], metadata(source)["title"])
+                self.assertTrue(chapter["paragraphs"])
+                for key in ("hero", "url"):
+                    target = (html.parent / chapter[key]).resolve()
+                    self.assertTrue(target.exists(), chapter[key])
+                self.assertGreater(chapter["duration"], 30)
+                self.assertNotRegex(" ".join(chapter["paragraphs"]),
+                                    r"(?i)\((?:pause|wait|beat)|```|##|Try the idea")
+        home = Page((BUILD / "index.html").read_text())
+        self.assertEqual(len([image for image in home.images if image.get("loading") == "lazy"]), 26)
 
     def test_runnable_examples(self):
         count = 0

@@ -19,9 +19,25 @@ Runnable Python and JavaScript snippets use standard libraries only. Optional
 Copilot exercises depend on the reader's plan, policies and usage allowance.
 Cloud sessions and code review may incur usage charges.
 
-The site has light and dark modes and optional, user-started chapter narration.
-Narration reads the story, not code or exercises. There is no background motion,
-automatic audio, HUD, pitch dialog or time-limited playback.
+The site has light and dark modes, an eight-second skippable opening, a gentle
+hero glow and homepage thumbnail links to every chapter. Voice and atmosphere
+settings stay tucked away until needed. Motion can be paused and follows the
+device's reduced-motion preference. Sound is opt-in, a brief transition motif
+rather than a continuous soundtrack.
+
+Play pitch presents all 26 chapters with their original uncropped artwork.
+Navigation works with Previous/Next or arrow keys; Space toggles playback when
+not on another control, and Escape closes the presentation. Timings follow the
+actual story length, and narrated chapters never advance before speech finishes.
+Pausing narration resumes from the unfinished sentence. Hidden tabs pause playback
+and stop sound; returning never starts audio automatically.
+
+Both chapter listening and pitch narration share a remembered voice choice.
+The initial preference favours known female English voices, Australian first
+when available. Web Speech provides no standard gender metadata, so this is a
+voice-name heuristic, not a guarantee. Readers can choose another installed voice;
+missing voices are reported rather than silently presented as the saved choice.
+Narration is opt-in and reads only the visible story, never code or exercises.
 
 ## Build locally
 
@@ -33,7 +49,9 @@ mkdocs serve
 ```
 
 MkDocs builds the Markdown chapters in `site_src/` with the minimal theme in
-`theme/`. The private presenter script in `docs/` is not part of the build.
+`theme/`. `tools/story_hooks.py` extracts pitch text from those same rendered
+chapters, keeping narration and the reading page in sync. The private presenter
+script in `docs/` is not part of the build.
 
 ```bash
 mkdocs build --strict

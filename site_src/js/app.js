@@ -1,8 +1,16 @@
-/* Quiet reading tools only: no background animation, gates, or automatic audio. */
+/* Optional atmosphere and presentation tools; the reading experience needs none of them. */
 (() => {
   "use strict";
+  const $ = selector => document.querySelector(selector);
   const root = document.documentElement;
-  const theme = document.querySelector("#theme-toggle");
+  const chapters = JSON.parse($("#chapter-data").textContent);
+  const currentChapter = Number(document.body.dataset.chapter) - 1;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const storage = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch {} },
+  };
+  const theme = $("#theme-toggle");
   function updateThemeButton() {
     const dark = root.dataset.theme === "dark";
     theme.textContent = dark ? "Light mode" : "Dark mode";
@@ -12,77 +20,408 @@
   updateThemeButton();
   theme.addEventListener("click", () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("ainc-theme", root.dataset.theme); } catch {}
+    storage.set("ainc-theme", root.dataset.theme);
     updateThemeButton();
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
-    let saved;
-    try { saved = localStorage.getItem("ainc-theme"); } catch {}
-    if (!saved) {
+    if (!storage.get("ainc-theme")) {
       root.dataset.theme = event.matches ? "dark" : "light";
       updateThemeButton();
     }
   });
-
-  // Keep code blocks locally scrollable with the keyboard, without trapping focus.
   document.querySelectorAll("pre").forEach(pre => {
     pre.tabIndex = 0;
     pre.setAttribute("aria-label", "Code example, scroll horizontally if needed");
   });
-  if (!("speechSynthesis" in window)) return;
-  const listen = document.querySelector("#listen");
-  const stop = document.querySelector("#stop");
-  const status = document.querySelector("#listen-status");
-  const story = [];
-  // Read only the story before the first subheading, not code, links or exercises.
-  for (const element of document.querySelector(".chapter-body").children) {
-    if (element.tagName === "H2") break;
-    if (["P", "BLOCKQUOTE"].includes(element.tagName)) story.push(element.textContent.trim());
+
+  const motionButton = $("#motion-toggle");
+  root.classList.add("motion-ready");
+  function updateMotion() {
+    const off = reduced.matches || storage.get("ainc-motion") === "off";
+    root.classList.toggle("motion-off", off);
+    motionButton.textContent = reduced.matches ? "Reduced motion on" : off ? "Resume gentle motion" : "Pause gentle motion";
+    motionButton.setAttribute("aria-pressed", String(off));
+    motionButton.disabled = reduced.matches;
   }
-  document.querySelector(".listen-controls").hidden = false;
-  let version = 0, queue = [], index = 0;
-  function reset() {
-    version++;
-    speechSynthesis.cancel();
+  updateMotion();
+  motionButton.addEventListener("click", () => {
+    storage.set("ainc-motion", root.classList.contains("motion-off") ? "on" : "off");
+    updateMotion();
+  });
+  document.querySelector(".atmosphere-controls").hidden = false;
+  document.querySelector(".experience-settings").hidden = false;
+
+  // Sound is a brief five-note motif at transitions, never a continuous bed.
+  const sound = { context: null, enabled: false };
+  const soundButton = $("#sound-toggle");
+  async function setSound(enabled) {
+    if (enabled) {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) {
+        soundButton.textContent = "Sound unavailable";
+        soundButton.disabled = true;
+        return;
+      }
+      try {
+        sound.context ||= new Audio();
+        await sound.context.resume();
+      } catch {
+        soundButton.textContent = "Sound unavailable";
+        return;
+      }
+    } else if (sound.context) {
+      await sound.context.suspend();
+    }
+    sound.enabled = enabled;
+    soundButton.textContent = enabled ? "Sound on" : "Sound off";
+    soundButton.setAttribute("aria-pressed", String(enabled));
+  }
+  function motif(finale = false) {
+    if (!sound.enabled || document.hidden) return;
+    const context = sound.context;
+    [293.66, 329.63, 440, 493.88, 587.33].forEach((frequency, index) => {
+      const oscillator = context.createOscillator(), gain = context.createGain();
+      const at = context.currentTime + index * .13;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(.0001, at);
+      gain.gain.exponentialRampToValueAtTime(.025, at + .03);
+      gain.gain.exponentialRampToValueAtTime(.0001, at + (finale ? 2 : 1));
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(at);
+      oscillator.stop(at + (finale ? 2.1 : 1.1));
+    });
+  }
+  soundButton.addEventListener("click", async () => {
+    await setSound(!sound.enabled);
+    motif();
+  });
+
+  const supported = "speechSynthesis" in window;
+  const listen = $("#listen"), stop = $("#stop"), status = $("#listen-status");
+  const selectors = Array.from(document.querySelectorAll("[data-voice-select]"));
+  let voices = [], selectedVoice = null, speechVersion = 0;
+  let speechQueue = [], speechIndex = 0, speechDone = null, speechError = null;
+  let listening = false;
+  const voiceKey = voice => voice.voiceURI || `${voice.name}|${voice.lang}`;
+  // Web Speech has no gender field. Prefer known female voice names; never
+  // label an unknown voice as female, and keep the reader's explicit choice.
+  const femaleNames = /\b(karen|catherine|natasha|hayley|matilda|olivia|samantha|victoria|zira|susan|jenny|aria|sonia|libby|moira|tessa|serena|ava|allison|salli|joanna|sara|female)\b/i;
+  function loadVoices() {
+    const previous = selectedVoice;
+    voices = speechSynthesis.getVoices().filter(voice => /^en(?:-|$)/i.test(voice.lang));
+    const saved = storage.get("ainc-voice");
+    const rank = voice => (femaleNames.test(voice.name) ? 100 : 0)
+      + (/^en-AU$/i.test(voice.lang) ? 10 : 0)
+      + (/natural|premium|enhanced|neural/i.test(voice.name) ? 3 : 0);
+    voices.sort((a, b) => rank(b) - rank(a));
+    selectedVoice = voices.find(voice => voiceKey(voice) === saved)
+      || voices.find(voice => voiceKey(voice) === voiceKey(previous || {})) || voices[0] || null;
+    selectors.forEach(select => {
+      select.replaceChildren();
+      voices.forEach(voice => {
+        const option = document.createElement("option");
+        option.value = voiceKey(voice);
+        option.textContent = `${voice.name} (${voice.lang})`;
+        select.append(option);
+      });
+      if (selectedVoice) select.value = voiceKey(selectedVoice);
+      else select.add(new Option("No English voices available", ""));
+      select.disabled = !voices.length;
+    });
+    listen.disabled = !voices.length;
+    $("#pitch-narrate").disabled = !voices.length;
+    $("#voice-note").textContent = !voices.length
+      ? "No English voices are available yet. Check your device's speech settings or read the story below."
+      : saved && !voices.some(voice => voiceKey(voice) === saved)
+        ? "Your saved voice is unavailable on this device. Choose another voice to remember it."
+        : !saved && !femaleNames.test(selectedVoice.name)
+          ? "A recognised female voice wasn't found. Preview the available voices or install one in your device's speech settings."
+          : "A known female voice is preferred initially. Voice names and availability depend on your device; your choice is remembered.";
+  }
+  function cancelSpeech() {
+    speechVersion++;
+    if (supported) speechSynthesis.cancel();
+    speechDone = null;
+    speechError = null;
+  }
+  function readNext(token) {
+    if (token !== speechVersion) return;
+    if (speechIndex >= speechQueue.length) {
+      const done = speechDone;
+      speechDone = null;
+      done?.();
+      return;
+    }
+    if (!selectedVoice) {
+      const error = speechError;
+      cancelSpeech();
+      error?.("no English voice available");
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(speechQueue[speechIndex++]);
+    utterance.voice = selectedVoice;
+    utterance.lang = selectedVoice.lang;
+    utterance.rate = .96;
+    utterance.onend = () => readNext(token);
+    utterance.onerror = event => {
+      if (token !== speechVersion || ["canceled", "interrupted"].includes(event.error)) return;
+      const error = speechError;
+      cancelSpeech();
+      error?.(event.error);
+    };
+    speechSynthesis.speak(utterance);
+  }
+  function speak(paragraphs, done, error) {
+    cancelSpeech();
+    if (!selectedVoice) { error("no English voice available"); return; }
+    const segmenter = typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
+    speechQueue = paragraphs.flatMap(paragraph => segmenter
+      ? Array.from(segmenter.segment(paragraph), part => part.segment) : [paragraph]);
+    speechIndex = 0;
+    speechDone = done;
+    speechError = error;
+    readNext(speechVersion);
+  }
+  function resetListening() {
+    listening = false;
     listen.textContent = "Listen to this chapter";
     listen.setAttribute("aria-pressed", "false");
     stop.hidden = true;
     status.textContent = "";
   }
-  function speakNext(token) {
-    if (token !== version) return;
-    if (index >= queue.length) { reset(); return; }
-    // Short, sentence-sized utterances avoid long-text truncation in mobile voices.
-    const utterance = new SpeechSynthesisUtterance(queue[index++]);
-    const voices = speechSynthesis.getVoices();
-    utterance.voice = voices.find(voice => voice.lang === "en-AU")
-      || voices.find(voice => voice.lang.startsWith("en")) || null;
-    utterance.lang = utterance.voice?.lang || "en-AU";
-    utterance.rate = .96;
-    utterance.onend = () => speakNext(token);
-    utterance.onerror = event => {
-      if (token !== version || ["canceled", "interrupted"].includes(event.error)) return;
-      reset();
-      status.textContent = `Narration unavailable (${event.error}). The full story is below.`;
-    };
-    speechSynthesis.speak(utterance);
-  }
-  listen.addEventListener("click", () => {
-    if (listen.getAttribute("aria-pressed") === "true") { reset(); return; }
-    reset();
-    const segmenter = typeof Intl.Segmenter === "function"
-      ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
-    queue = [document.querySelector("h1").textContent, ...story]
-      .flatMap(paragraph => segmenter
-        ? Array.from(segmenter.segment(paragraph), part => part.segment) : [paragraph]);
-    index = 0;
+  function listenToChapter() {
+    resetListening();
+    const chapter = chapters[currentChapter];
+    listening = true;
     listen.textContent = "Stop listening";
     listen.setAttribute("aria-pressed", "true");
     stop.hidden = false;
     status.textContent = "Reading this chapter";
-    speakNext(version);
+    speak([chapter.title, ...chapter.paragraphs], resetListening, error => {
+      resetListening();
+      status.textContent = `Narration unavailable (${error}). The full story is below.`;
+    });
+  }
+  if (supported) {
+    document.querySelector(".listen-controls").hidden = false;
+    document.querySelector(".voice-controls").hidden = false;
+    loadVoices();
+    speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+    listen.addEventListener("click", () => {
+      if (listening) { cancelSpeech(); resetListening(); }
+      else listenToChapter();
+    });
+    stop.addEventListener("click", () => { cancelSpeech(); resetListening(); listen.focus(); });
+  } else {
+    $("#pitch-narrate").disabled = true;
+    selectors.forEach(select => {
+      select.add(new Option("Narration unavailable", ""));
+      select.disabled = true;
+    });
+  }
+
+  const pitch = $("#pitch"), pitchPlay = $("#pitch-play"), pitchStatus = $("#pitch-status");
+  let chapterIndex = currentChapter, playing = false, narrated = false, speaking = false;
+  let elapsed = 0, lastFrame = 0, frame = 0, opener = null, pitchRemainder = null;
+  const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+  const totalDuration = chapters.reduce((total, chapter) => total + chapter.duration, 0);
+  function updateProgress() {
+    const chapter = chapters[chapterIndex];
+    const before = chapters.slice(0, chapterIndex).reduce((total, item) => total + item.duration, 0);
+    $("#pitch-progress").value = Math.min(100, elapsed / chapter.duration * 100);
+    $("#pitch-time").textContent = `${formatTime(before + Math.min(elapsed, chapter.duration))} / ~${formatTime(totalDuration)}`;
+  }
+  function startPitchSpeech() {
+    speaking = false;
+    if (!narrated || !playing) return;
+    speaking = true;
+    const chapter = chapters[chapterIndex];
+    const text = pitchRemainder || [chapter.title, ...chapter.paragraphs];
+    pitchRemainder = null;
+    speak(text, () => { speaking = false; }, error => {
+      speaking = false;
+      pitchRemainder = null;
+      setPlaying(false);
+      pitchStatus.textContent = `Narration stopped (${error}). You can continue reading or choose another voice.`;
+    });
+  }
+  function showChapter(index) {
+    cancelSpeech();
+    speaking = false;
+    chapterIndex = Math.max(0, Math.min(chapters.length - 1, index));
+    elapsed = 0;
+    const chapter = chapters[chapterIndex];
+    $("#pitch-count").textContent = `Chapter ${chapterIndex + 1} / ${chapters.length}`;
+    $("#pitch-title").textContent = chapter.title;
+    $("#pitch-image").src = chapter.hero;
+    $("#pitch-image").alt = chapter.alt;
+    $("#pitch-script").replaceChildren(...chapter.paragraphs.map(text => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      return paragraph;
+    }));
+    $("#pitch-link").href = chapter.url;
+    $(".pitch-stage").scrollTop = 0;
+    $(".pitch-copy").scrollTop = 0;
+    $("#pitch-prev").disabled = chapterIndex === 0;
+    $("#pitch-next").disabled = chapterIndex === chapters.length - 1;
+    pitchStatus.textContent = "";
+    updateProgress();
+    if (chapterIndex === chapters.length - 1) motif(true);
+    if (playing) startPitchSpeech();
+  }
+  function setPlaying(on) {
+    playing = on;
+    cancelAnimationFrame(frame);
+    pitchPlay.textContent = on ? "Pause" : "Play";
+    pitchPlay.setAttribute("aria-pressed", String(on));
+    if (on) {
+      if (chapterIndex === chapters.length - 1 && elapsed >= chapters[chapterIndex].duration)
+        showChapter(0);
+      lastFrame = performance.now();
+      startPitchSpeech();
+      frame = requestAnimationFrame(tick);
+    } else {
+      if (speaking) pitchRemainder = speechQueue.slice(Math.max(0, speechIndex - 1));
+      cancelSpeech();
+      speaking = false;
+    }
+  }
+  function tick(now) {
+    if (!playing || !pitch.open) return;
+    elapsed += Math.max(0, (now - lastFrame) / 1000);
+    lastFrame = now;
+    updateProgress();
+    if (elapsed >= chapters[chapterIndex].duration && !speaking) {
+      if (chapterIndex === chapters.length - 1) { setPlaying(false); return; }
+      showChapter(chapterIndex + 1);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  $("#pitch-open").hidden = false;
+  $("#pitch-open").addEventListener("click", event => {
+    cancelSpeech();
+    resetListening();
+    opener = event.currentTarget;
+    showChapter(currentChapter);
+    pitch.showModal();
+    setPlaying(true);
+    pitchPlay.focus();
   });
-  stop.addEventListener("click", () => { reset(); listen.focus(); });
-  addEventListener("pagehide", reset);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  pitch.addEventListener("close", () => {
+    setPlaying(false);
+    opener?.focus();
+  });
+  $("#pitch-close").addEventListener("click", () => pitch.close());
+  $("#pitch-prev").addEventListener("click", () => showChapter(chapterIndex - 1));
+  $("#pitch-next").addEventListener("click", () => showChapter(chapterIndex + 1));
+  pitchPlay.addEventListener("click", () => setPlaying(!playing));
+  $("#pitch-narrate").addEventListener("click", event => {
+    narrated = !narrated;
+    event.currentTarget.textContent = narrated ? "Narration on" : "Narration off";
+    event.currentTarget.setAttribute("aria-pressed", String(narrated));
+    if (playing && narrated) startPitchSpeech();
+    else { cancelSpeech(); speaking = false; }
+  });
+  pitch.addEventListener("keydown", event => {
+    if (["SELECT", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
+    if (["ArrowRight", "PageDown", "ArrowLeft", "PageUp"].includes(event.key)) {
+      event.preventDefault();
+      showChapter(chapterIndex + (["ArrowRight", "PageDown"].includes(event.key) ? 1 : -1));
+    } else if (event.key === " " && !["BUTTON", "A"].includes(event.target.tagName)) {
+      event.preventDefault();
+      setPlaying(!playing);
+    }
+  });
+  selectors.forEach(select => select.addEventListener("change", () => {
+    selectedVoice = voices.find(voice => voiceKey(voice) === select.value);
+    storage.set("ainc-voice", voiceKey(selectedVoice));
+    selectors.forEach(other => { other.value = select.value; });
+    if (pitch.open && playing && narrated) startPitchSpeech();
+    else if (listening) listenToChapter();
+  }));
+
+  const intro = $("#intro");
+  let introTimer = 0, introStart = 0, introCue = -1, introOpener = null;
+  const cues = [
+    [0, "A little intelligence. A lot of possibility.", "The model brings the intelligence."],
+    [2600, "A quick answer isn't the whole story.", "Fast and confident can still be wrong."],
+    [5000, "Give the possibility somewhere solid to stand.", "The engineering makes it trustworthy."],
+  ];
+  function endIntro() {
+    clearTimeout(introTimer);
+    if (!intro?.open) return;
+    intro.close();
+  }
+  function finishIntro() {
+    clearTimeout(introTimer);
+    intro.classList.remove("is-playing", "is-layered");
+    if (introOpener?.isConnected) introOpener.focus();
+    else $("#story").focus({ preventScroll: true });
+  }
+  function advanceIntro() {
+    if (!intro.open) return;
+    const elapsed = performance.now() - introStart;
+    if (elapsed >= 8000) { endIntro(); return; }
+    let cue = 0;
+    cues.forEach((entry, index) => { if (elapsed >= entry[0]) cue = index; });
+    if (cue !== introCue) {
+      introCue = cue;
+      $("#intro-title").textContent = cues[cue][1];
+      $("#intro-caption").textContent = cues[cue][2];
+      if (cue === 2) { intro.classList.add("is-layered"); motif(true); }
+    }
+    introTimer = setTimeout(advanceIntro, 100);
+  }
+  function startIntro() {
+    $("#intro-entry").hidden = true;
+    if (reduced.matches || root.classList.contains("motion-off")) { endIntro(); return; }
+    intro.classList.add("is-playing");
+    introStart = performance.now();
+    introCue = -1;
+    motif();
+    advanceIntro();
+  }
+  function openIntro(opener = null) {
+    if (reduced.matches || root.classList.contains("motion-off")) return;
+    introOpener = opener;
+    intro.classList.remove("is-playing", "is-layered");
+    $("#intro-entry").hidden = false;
+    $("#intro-title").textContent = "A little intelligence. A lot of possibility.";
+    $("#intro-caption").textContent = "The model brings the intelligence.";
+    intro.showModal();
+    try { sessionStorage.setItem("ainc-intro", "seen"); } catch {}
+    $("#intro-silent").focus();
+  }
+  if (intro) {
+    intro.addEventListener("close", finishIntro);
+    $("#intro-skip").addEventListener("click", endIntro);
+    $("#intro-silent").addEventListener("click", async () => { await setSound(false); startIntro(); });
+    $("#intro-sound").addEventListener("click", async () => { await setSound(true); startIntro(); });
+    $("#intro-replay").addEventListener("click", event => openIntro(event.currentTarget));
+    let seen = false;
+    try { seen = sessionStorage.getItem("ainc-intro") === "seen"; } catch {}
+    if (!seen && !location.hash) openIntro();
+  }
+  reduced.addEventListener("change", () => {
+    updateMotion();
+    if (reduced.matches) endIntro();
+  });
+  motionButton.addEventListener("click", () => {
+    if (root.classList.contains("motion-off")) endIntro();
+  });
+  function stopActivity() {
+    cancelSpeech();
+    resetListening();
+    if (playing) setPlaying(false);
+    if (intro?.open) endIntro();
+    if (sound.enabled) void setSound(false);
+  }
+  addEventListener("pagehide", stopActivity);
+  document.addEventListener("visibilitychange", () => {
+    root.classList.toggle("page-hidden", document.hidden);
+    if (document.hidden) stopActivity();
+  });
 })();

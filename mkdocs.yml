@@ -9,6 +9,8 @@ theme:
   custom_dir: theme
   static_templates: []
 plugins: []
+hooks:
+  - tools/story_hooks.py
 markdown_extensions:
   - fenced_code
   - attr_list

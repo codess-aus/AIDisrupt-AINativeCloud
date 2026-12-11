@@ -24,45 +24,18 @@ The GitHub Copilot app is available across Copilot plans, subject to organisatio
 
 Read straight through using the next-chapter links, or start with the question that's on your mind.
 
-### Understand the system
+Start with [the GitHub Copilot app](copilot-app.md), [cloud agents](cloud-agent.md),
+[code review](review.md) or [app modernisation](modernisation.md). Or explore the
+visual chapter collection below.
 
-1. [A different kind of building](native.md)
-2. [Five pieces, one system](foundations.md)
-3. [The model proposes, your code decides](agents.md)
-4. [Give the agent a useful connection](tools.md)
+Prefer to sit back? **Play pitch** opens the story as a presentation, using the
+same chapter text and artwork. Turn narration on only if you want it, and choose
+your narrator voice. You can pause, move between chapters or return to reading at
+any point. The suggested timings allow a conversational pace rather than a fixed
+talk deadline.
 
-### Build with GitHub Copilot
-
-5. [Meet the GitHub Copilot app](copilot-app.md)
-6. [Delegate the task, not the accountability](cloud-agent.md)
-7. [The demo is not the system](demo.md)
-8. [Give every responsibility a home](blueprint.md)
-
-### Make the boundaries real
-
-9. [A brief is not a boundary](secure.md)
-10. [Identity before intelligence](identity.md)
-11. [Context is not authority](input.md)
-12. [Autonomy is a permission budget](scope.md)
-
-### Keep the promise
-
-13. [Plan for an imperfect Tuesday](resilience.md)
-14. [One entry point, explicit policy](gateway.md)
-15. [Try again, but not forever](retry.md)
-16. [Green can still be wrong](quiet.md)
-
-### Review, understand, modernise
-
-17. [Make quality something you can discuss](evaluate.md)
-18. [Review the change, not the confidence](review.md)
-19. [Leave an evidence trail](tracing.md)
-20. [Follow the slowest step](evidence.md)
-21. [Change without the cliff edge](change.md)
-22. [Modernise the app, preserve the promise](modernisation.md)
-23. [Follow one change all the way through](end-to-end.md)
-24. [Start smaller on Monday](monday.md)
-25. [Build smarter, together](finale.md)
+Gentle motion and optional sound have their own controls. Reduced-motion
+preferences are respected automatically.
 
 ## Keep these close
 
