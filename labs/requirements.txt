@@ -1,0 +1,5 @@
+# Local, no-cloud labs. Versions checked on PyPI on 2026-12-11.
+mcp[cli]==2.3.0
+tenacity==9.2.1
+opentelemetry-sdk==1.46.1
+jsonschema==4.26.0

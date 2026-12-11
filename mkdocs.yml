@@ -1,0 +1,11 @@
+# MkDocs builds and publishes the cinematic workshop site to GitHub Pages.
+# The site is hand-authored HTML/CSS/JS in site_src/, which MkDocs copies as-is.
+# docs/ is deliberately NOT the docs_dir: it holds the private speaker script.
+site_name: Building the AI Native Cloud
+site_url: https://codess-aus.github.io/AIDisrupt-AINativeCloud/
+repo_url: https://github.com/codess-aus/AIDisrupt-AINativeCloud
+docs_dir: site_src
+site_dir: site
+theme:
+  name: mkdocs
+strict: true

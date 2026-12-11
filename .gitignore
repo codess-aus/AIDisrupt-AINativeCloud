@@ -1,0 +1,10 @@
+# MkDocs build output (built and deployed by .github/workflows/pages.yml)
+site/
+
+# Python caches and local virtual environments
+__pycache__/
+*.pyc
+.venv/
+
+# Local QA screenshots from tests/check_site.py
+shots/

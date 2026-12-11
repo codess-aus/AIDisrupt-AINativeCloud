@@ -1,0 +1,23 @@
+# Runs the offline workshop labs, including the eval gate (Lab 4), on every PR.
+# A regression in golden answers fails the check, just like a failing unit test.
+name: Workshop labs and eval gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["labs/**", "tests/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  labs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r labs/requirements.txt
+      - run: bash tests/run_labs.sh python

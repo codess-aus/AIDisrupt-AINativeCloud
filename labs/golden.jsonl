@@ -1,0 +1,3 @@
+{"question": "Where is order A102?", "must_contain": ["A102", "delayed"], "answer": "Order A102 is delayed by a carrier backlog."}
+{"question": "Can I get a refund on A100?", "must_contain": ["A100", "approval"], "answer": "Refunds for A100 need a human approval first."}
+{"question": "Which region serves first?", "must_contain": ["Australia East"], "answer": "Requests go to Australia East first."}
