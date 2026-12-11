@@ -210,11 +210,12 @@
       || voices[0] || null;
     narrator.replaceChildren(...voices.map(voice => new Option(`${voice.name} (${voice.lang})`, voiceKey(voice))));
     if (selectedVoice) narrator.value = voiceKey(selectedVoice);
-    else narrator.add(new Option("No English voices available", ""));
+    // Android Chrome (for example Pixel phones) often lists no voices, yet can
+    // still speak with the phone's default text-to-speech voice.
+    else narrator.add(new Option("Device default voice", ""));
     narrator.disabled = !voices.length;
-    listen.disabled = !voices.length;
     $("#voice-note").textContent = !voices.length
-      ? "No English voices are available yet. Check your device's speech settings or read the story below."
+      ? "Your device doesn't list its voices, so its default voice will read. Change it in your phone's text-to-speech settings."
       : saved && !voices.some(voice => voiceKey(voice) === saved)
         ? "Your saved voice is unavailable on this device. Choose another voice to remember it."
         : !saved && !femaleNames.test(selectedVoice.name)
@@ -235,15 +236,14 @@
       done?.();
       return;
     }
-    if (!selectedVoice) {
-      const error = speechError;
-      cancelSpeech();
-      error?.("no English voice available");
-      return;
-    }
     const utterance = new SpeechSynthesisUtterance(speechQueue[speechIndex++]);
-    utterance.voice = selectedVoice;
-    utterance.lang = selectedVoice.lang;
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang;
+    } else {
+      // No listed voice: let the device pick its default English voice.
+      utterance.lang = /^en\b/i.test(navigator.language) ? navigator.language : "en-US";
+    }
     utterance.rate = .96;
     utterance.onend = () => readNext(token);
     utterance.onerror = event => {
@@ -256,7 +256,6 @@
   }
   function speak(paragraphs, done, error) {
     cancelSpeech();
-    if (!selectedVoice) { error("no English voice available"); return; }
     const segmenter = typeof Intl.Segmenter === "function"
       ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
     speechQueue = paragraphs.flatMap(paragraph => segmenter
@@ -292,6 +291,8 @@
     document.querySelector(".voice-controls").hidden = false;
     loadVoices();
     speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+    // Some mobile browsers never fire voiceschanged, so check again shortly.
+    [500, 1500, 4000].forEach(delay => setTimeout(() => { if (!voices.length) loadVoices(); }, delay));
     listen.addEventListener("click", () => {
       if (listening) { cancelSpeech(); resetListening(); }
       else listenToChapter();

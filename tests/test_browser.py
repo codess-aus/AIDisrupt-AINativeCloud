@@ -237,7 +237,14 @@ class BrowserTests(unittest.TestCase):
             voiceList = [];
             speechSynthesis.dispatchEvent(new Event('voiceschanged'));
         }""")
-        self.assertTrue(page.locator("#listen").is_disabled())
+        # Android Chrome may list no voices; the device default voice still reads.
+        self.assertFalse(page.locator("#listen").is_disabled())
+        self.assertEqual(page.locator("#narrator").input_value(), "")
+        page.locator("#listen").click()
+        self.assertIsNone(page.evaluate("currentUtterance.voice"))
+        self.assertTrue(page.evaluate("currentUtterance.lang").startswith("en"))
+        page.locator("#stop").click()
+        page.evaluate("utterances.length = 0")
         page.evaluate("""() => {
             voiceList = [{name:'Karen',lang:'en-AU',voiceURI:'karen'}];
             speechSynthesis.dispatchEvent(new Event('voiceschanged'));
