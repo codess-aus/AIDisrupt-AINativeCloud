@@ -1,81 +1,66 @@
 # Building the AI Native Cloud
 
-A cinematic, scroll-driven workshop site and extended playable keynote for
-**Building the AI Native Cloud** (AI Disrupt Summit, Perth). It shows how to
-take an AI demo to a production app people can trust, through five layers of
-engineering: identity, safety, resilience, evaluation and observability.
+A quiet, chapter-based developer story for AI Disrupt Summit, Perth. The story
+follows an imaginary order-support assistant from demo to dependable product,
+alongside the GitHub Copilot workflows that help a team build it.
 
-**Live site:** https://codess-aus.github.io/AIDisrupt-AINativeCloud/
+**Website:** https://codess-aus.github.io/AIDisrupt-AINativeCloud/
 
-## What is in the site
+## Reading experience
 
-- **Cold open**: seven lines of demo code return `200 OK`, glitch into a
-  quiet failure, then rebuild as five layers that become a contribution-grid
-  skyline. You can skip it, and it is skipped automatically for reduced motion.
-- **14 acts**, each with the deck artwork from `assets/`, workshop content and
-  exercises in plain view.
-- **Living world canvas**: request packets that snap into five lanes as trust
-  grows. A HUD shows an illustrative trust meter with a 0.80 gate.
-- **Retry storm simulator**: lets you change the number of clients and toggle
-  jitter, with a text summary of the result.
-- **Pitch mode**: 21 slides with expanded, conversational narration following an
-  imaginary order-support assistant from demo to dependable product. Playback
-  estimates allow 125 words per minute plus transitions, rather than compressing
-  the script into the original 20-minute slot. Slides wait for narration to finish.
-  Includes optional browser narration and keyboard control (arrows, Page Up/Down,
-  Space, Esc). Displayed and spoken scripts contain no speaker directions.
-- **Accessibility**: light and dark modes (your choice is remembered), sound
-  that is off until you opt in, a pause-motion control, and text at 18px or
-  larger with 7:1 contrast.
+There are 26 chapters: one supplied image from `assets/` as the sole hero on each
+page, followed by spacious, single-column prose. The Copilot app, coding agents,
+cloud agents, code review and app modernisation each receive focused treatment.
+The original slide artwork is preserved, including slides with cloud examples;
+the accompanying chapters translate those responsibilities into local exercises.
 
-## Repository layout
+There are no full labs, Azure setup steps, subscriptions or API keys to provision.
+Runnable Python and JavaScript snippets use standard libraries only. Optional
+Copilot exercises depend on the reader's plan, policies and usage allowance.
+Cloud sessions and code review may incur usage charges.
 
-| Path | Purpose |
-| --- | --- |
-| `site_src/` | Hand-authored HTML, CSS, JS, fonts and processed art (MkDocs `docs_dir`) |
-| `tools/build_art.py` | Crops the deck art in `assets/` into WebP heroes and mobile variants |
-| `labs/` | Five runnable Python labs (MCP server, scoped tools, retries, eval gate, tracing) |
-| `tests/run_labs.sh` | Runs every lab, including the eval gate's expected failure case |
-| `tests/check_site.py` | Browser QA: reflow, 18px minimum text, 7:1 contrast, theme, pitch keys |
-| `.github/workflows/pages.yml` | Builds with MkDocs and deploys to GitHub Pages |
-| `.github/workflows/labs.yml` | Runs the labs and eval gate on pushes and pull requests |
+The site has light and dark modes and optional, user-started chapter narration.
+Narration reads the story, not code or exercises. There is no background motion,
+automatic audio, HUD, pitch dialog or time-limited playback.
 
-## Build and preview locally
+## Build locally
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-site.txt
-mkdocs serve            # http://127.0.0.1:8000/AIDisrupt-AINativeCloud/
+mkdocs serve
 ```
 
-To regenerate the art after changing `assets/`, run:
+MkDocs builds the Markdown chapters in `site_src/` with the minimal theme in
+`theme/`. The private presenter script in `docs/` is not part of the build.
 
 ```bash
-pip install pillow
-python3 tools/build_art.py
-```
-
-## Run the labs
-
-The labs run offline. They need no Azure subscription.
-
-```bash
-pip install -r labs/requirements.txt
-bash tests/run_labs.sh python3
-```
-
-## Browser QA
-
-```bash
-pip install playwright && python3 -m playwright install chromium
 mkdocs build --strict
-mkdir -p /tmp/srv && cp -r site /tmp/srv/AIDisrupt-AINativeCloud
-(cd /tmp/srv && python3 -m http.server 8765 &)
-python3 tests/check_site.py http://localhost:8765/AIDisrupt-AINativeCloud/ shots/
+python3 -m unittest discover -s tests -p test_content.py
 ```
 
-## Speaker notes
+The content checks execute every runnable fenced Python and JavaScript example,
+check chapter/hero coverage, navigation and built local links. Python and Node.js
+must be on PATH. The examples create no cloud resources and install no packages.
 
-`docs/speakerscript.md` is the presenter's private script and is **not
-published**. MkDocs builds from `site_src/`, never from `docs/`. All the
-on-page copy and pitch scripts are paraphrased.
+For browser checks, with Playwright available:
+
+```bash
+python3 -m unittest discover -s tests -p test_browser.py
+```
+
+The browser suite uses a temporary local server, checks all chapters in both
+themes at phone and desktop widths, and checks narration, persistence, keyboard
+focus and the no-JavaScript reading path. Screenshots are saved to the session's
+temporary directory, not committed.
+
+`.github/workflows/pages.yml` publishes the strict MkDocs build. The separate
+chapter checks workflow validates content and examples on pushes and pull requests.
+
+## Artwork
+
+The WebP exports in `site_src/img/` come from the supplied images in `assets/`.
+To regenerate them after changing an original image, install Pillow in your
+development environment and run `python3 tools/build_art.py`.
+The Mona Sans font licence remains in `site_src/fonts/OFL.txt`.

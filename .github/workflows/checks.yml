@@ -1,0 +1,18 @@
+name: Chapter and example checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-site.txt
+      - run: mkdocs build --strict
+      - run: python -m unittest discover -s tests -p test_content.py

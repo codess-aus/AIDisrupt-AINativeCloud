@@ -1,11 +1,42 @@
-# MkDocs builds and publishes the cinematic workshop site to GitHub Pages.
-# The site is hand-authored HTML/CSS/JS in site_src/, which MkDocs copies as-is.
-# docs/ is deliberately NOT the docs_dir: it holds the private speaker script.
+# Only site_src is published; the private speaker script stays outside the build.
 site_name: Building the AI Native Cloud
 site_url: https://codess-aus.github.io/AIDisrupt-AINativeCloud/
 repo_url: https://github.com/codess-aus/AIDisrupt-AINativeCloud
 docs_dir: site_src
 site_dir: site
 theme:
-  name: mkdocs
+  name: null
+  custom_dir: theme
+  static_templates: []
+plugins: []
+markdown_extensions:
+  - fenced_code
+  - attr_list
+nav:
+  - The intelligence needs engineering: index.md
+  - A different kind of building: native.md
+  - Five pieces, one system: foundations.md
+  - The model proposes, your code decides: agents.md
+  - Give the agent a useful connection: tools.md
+  - Meet the GitHub Copilot app: copilot-app.md
+  - Delegate the task, not the accountability: cloud-agent.md
+  - The demo is not the system: demo.md
+  - Give every responsibility a home: blueprint.md
+  - A brief is not a boundary: secure.md
+  - Identity before intelligence: identity.md
+  - Context is not authority: input.md
+  - Autonomy is a permission budget: scope.md
+  - Plan for an imperfect Tuesday: resilience.md
+  - One entry point, explicit policy: gateway.md
+  - Try again, but not forever: retry.md
+  - Green can still be wrong: quiet.md
+  - Make quality something you can discuss: evaluate.md
+  - Review the change, not the confidence: review.md
+  - Leave an evidence trail: tracing.md
+  - Follow the slowest step: evidence.md
+  - Change without the cliff edge: change.md
+  - Modernise the app, preserve the promise: modernisation.md
+  - Follow one change all the way through: end-to-end.md
+  - Start smaller on Monday: monday.md
+  - Build smarter, together: finale.md
 strict: true
