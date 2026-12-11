@@ -11,8 +11,8 @@
   --paper: #fffdfa; --ink: #19141f; --accent: #512783;
   --soft: #f0ebf4; --rule: #cec3d7; --code: #f3eff6;
   --glow: #dfcdf2; --trace-a: #245c72; --trace-b: #512783; --trace-c: #802451;
-  /* Light mode: neon blue and gold sparkles that read on cream paper. */
-  --dust-a: #38c6ff; --dust-b: #5ab8ff; --dust-c: #ffb000;
+  /* Light mode: a single golden tone reads as starlight on cream paper. */
+  --dust-a: #ffb000; --dust-b: #ffb000; --dust-c: #ffb000;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;

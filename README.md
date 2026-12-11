@@ -19,10 +19,11 @@ Copilot exercises depend on the reader's plan, policies and usage allowance.
 Cloud sessions and code review may incur usage charges.
 
 The site has light and dark modes, an eight-second skippable opening, a gentle
-hero glow, a sparse three-layer stardust backdrop and homepage thumbnail links to every chapter. Voice and atmosphere
-settings stay tucked away until needed. Motion can be paused and follows the
-device's reduced-motion preference. Stardust moves slowly with scroll depth,
-uses fewer particles on phones and stops in hidden tabs or while a dialog is open.
+hero glow, a twinkling starfield and homepage thumbnail links to every chapter.
+Voice and atmosphere settings stay tucked away until needed. Motion can be paused
+and follows the device's reduced-motion preference. Four-point stars (golden in
+light mode, pale in dark mode) slowly fade in and out, shift gently with scroll
+depth, use fewer particles on phones and stop in hidden tabs or while a dialog is open.
 Its low-opacity ceiling keeps reading text at least 7:1 against the background.
 Sound is opt-in, a brief transition motif
 rather than a continuous soundtrack.

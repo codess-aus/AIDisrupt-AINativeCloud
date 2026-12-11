@@ -65,10 +65,12 @@
       dust.width = Math.round(width * ratio);
       dust.height = Math.round(height * ratio);
       dustContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-      particles = Array.from({ length: width < 600 ? 70 : 160 }, () => ({
+      particles = Array.from({ length: width < 600 ? 100 : 240 }, () => ({
         x: Math.random() * width, y: Math.random() * height,
         depth: 1 + Math.floor(Math.random() * 3),
         phase: Math.random() * Math.PI * 2,
+        // Each star twinkles at its own unhurried pace (one cycle every 4 to 12 seconds).
+        speed: .5 + Math.random() * 1.1,
       }));
     }
     function colourDust() {
@@ -87,21 +89,23 @@
       dustContext.clearRect(0, 0, width, height);
       for (const particle of particles) {
         const depth = particle.depth;
-        const x = (particle.x + Math.sin(dustTime * .09 + particle.phase) * depth * 9 + width) % width;
-        const y = ((particle.y - dustTime * depth * 2 - scrollDepth * depth * .035) % height + height) % height;
-        const radius = .35 + depth * .35;
+        // Barely drift; the life of the layer comes from twinkling, plus gentle scroll parallax.
+        const x = (particle.x + Math.sin(dustTime * .05 + particle.phase) * 3 + width) % width;
+        const y = ((particle.y - dustTime * depth * .4 - scrollDepth * depth * .035) % height + height) % height;
+        // Cubing a sine keeps stars mostly dim, then fades them up to a brief, soft peak.
+        const glow = Math.max(0, Math.sin(dustTime * particle.speed + particle.phase)) ** 3;
+        if (glow < .02) continue;
+        const reach = (1.2 + depth * 1.1) * (.55 + glow * .45);
         dustContext.fillStyle = palette[depth - 1];
-        dustContext.globalAlpha = .35 + depth * .2;
+        dustContext.globalAlpha = glow;
+        // A four-point sparkle: curves pinch to the centre so the arms stay slender.
         dustContext.beginPath();
-        dustContext.arc(x, y, radius, 0, Math.PI * 2);
+        dustContext.moveTo(x, y - reach);
+        dustContext.quadraticCurveTo(x, y, x + reach, y);
+        dustContext.quadraticCurveTo(x, y, x, y + reach);
+        dustContext.quadraticCurveTo(x, y, x - reach, y);
+        dustContext.quadraticCurveTo(x, y, x, y - reach);
         dustContext.fill();
-        // Nearest stars get a halo; light mode haloes every star so it sparkles on cream.
-        if (depth === 3 || root.dataset.theme !== "dark") {
-          dustContext.globalAlpha *= .25;
-          dustContext.beginPath();
-          dustContext.arc(x, y, radius * 3, 0, Math.PI * 2);
-          dustContext.fill();
-        }
       }
       dustContext.globalAlpha = 1;
       dustFrame = requestAnimationFrame(drawDust);
