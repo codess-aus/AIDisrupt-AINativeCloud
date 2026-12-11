@@ -380,9 +380,9 @@ footer { position: relative; z-index: 1; padding: 3rem 0 5rem; }
 .pitch__bar select { font: inherit; font-size: 1.125rem; min-height: 44px; max-width: 16rem; background: var(--plate-solid); color: var(--text); border: 2px solid var(--line); border-radius: 10px; padding: .3rem .5rem; }
 .pitch__status { font-size: 1.125rem; }
 @media (max-width: 900px), (orientation: portrait) {
-  .pitch__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow-y: auto; align-content: start; }
+  .pitch__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; overflow-y: auto; align-content: start; }
   .pitch__img img { max-height: 42dvh; }
-  .pitch__cap { max-height: none; }
+  .pitch__cap { max-height: none; align-self: start; overflow-y: visible; }
 }
 
 /* ---------- Motion off: OS preference or the HUD pause button ---------- */

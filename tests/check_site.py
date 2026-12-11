@@ -16,6 +16,7 @@ Exits 1 if any check fails.
 """
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -143,6 +144,14 @@ async def run(p, scheme, w, h, label):
         await page.wait_for_timeout(600)
         await page.keyboard.press("ArrowRight")
         await page.wait_for_timeout(900)
+        if w <= 900:
+            layout = await page.evaluate("""() => {
+                const image = document.querySelector('.pitch__img').getBoundingClientRect();
+                const caption = document.querySelector('.pitch__cap').getBoundingClientRect();
+                return {imageBottom: image.bottom, captionTop: caption.top};
+            }""")
+            if layout["captionTop"] < layout["imageBottom"]:
+                fail(f"{tag}: extended pitch script overlaps slide artwork: {layout}")
         count = await page.text_content("#pitch-count")
         if not count.startswith("2 /"):
             fail(f"{tag}: ArrowRight did not advance pitch ({count})")
@@ -187,6 +196,49 @@ async def reduced_motion(p):
     await browser.close()
 
 
+async def extended_narration(p):
+    browser = await p.chromium.launch()
+    page = await browser.new_page(reduced_motion="reduce")
+    await page.add_init_script("""
+        window.SpeechSynthesisUtterance = class {
+            constructor(text) { this.text = text; }
+        };
+        Object.defineProperty(window, 'speechSynthesis', { value: {
+            getVoices: () => [{name: 'Test voice', lang: 'en-AU'}],
+            cancel() {},
+            speak(utterance) { window.testUtterance = utterance; }
+        }});
+    """)
+    await page.clock.install()
+    await page.goto(URL + "?nointro")
+    await page.locator("#pitch-open").click()
+    await page.locator("#pitch-narrate").click()
+    await page.locator("#pitch-play").click()
+    for slide in range(1, 22):
+        text = await page.locator("#pitch-script").inner_text()
+        spoken = await page.evaluate("window.testUtterance.text")
+        if text != spoken:
+            fail(f"slide {slide}: displayed and narrated scripts differ")
+        if re.search(r"\([^)]*\)|\b(?:pause here|wait a beat)\b", text, re.I):
+            fail(f"slide {slide}: speaker directions leaked into narration")
+        if slide < 21:
+            await page.locator("#pitch-next").click()
+    await page.locator("#pitch-next").click()  # return to the opening slide
+    await page.clock.run_for(32)
+    total = (await page.locator("#pitch-time").inner_text()).split(" / ")[-1]
+    minutes, seconds = map(int, total.split(":"))
+    if minutes * 60 + seconds <= 1200:
+        fail("extended narration is still compressed into 20 minutes")
+    await page.clock.fast_forward(180000)
+    if await page.locator("#pitch-count").inner_text() != "1 / 21":
+        fail("pitch advanced before the longer narration finished")
+    await page.evaluate("window.testUtterance.onend({type: 'end'})")
+    await page.clock.run_for(32)
+    if await page.locator("#pitch-count").inner_text() != "2 / 21":
+        fail("pitch did not advance after the narration and timer finished")
+    await browser.close()
+
+
 async def main():
     async with async_playwright() as p:
         for scheme in ("dark", "light"):
@@ -195,6 +247,7 @@ async def main():
             await run(p, scheme, 320, 640, "320")
         await theme_persistence(p)
         await reduced_motion(p)
+        await extended_narration(p)
     print(json.dumps({"failures": len(failures)}))
     sys.exit(1 if failures else 0)
 

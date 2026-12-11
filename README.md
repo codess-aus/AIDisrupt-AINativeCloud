@@ -1,6 +1,6 @@
 # Building the AI Native Cloud
 
-A cinematic, scroll-driven workshop site and playable 20-minute keynote for
+A cinematic, scroll-driven workshop site and extended playable keynote for
 **Building the AI Native Cloud** (AI Disrupt Summit, Perth). It shows how to
 take an AI demo to a production app people can trust, through five layers of
 engineering: identity, safety, resilience, evaluation and observability.
@@ -18,8 +18,12 @@ engineering: identity, safety, resilience, evaluation and observability.
   grows. A HUD shows an illustrative trust meter with a 0.80 gate.
 - **Retry storm simulator**: lets you change the number of clients and toggle
   jitter, with a text summary of the result.
-- **Pitch mode**: 21 slides timed to the 20-minute talk, with optional
-  browser narration and keyboard control (arrows, Page Up/Down, Space, Esc).
+- **Pitch mode**: 21 slides with expanded, conversational narration following an
+  imaginary order-support assistant from demo to dependable product. Playback
+  estimates allow 125 words per minute plus transitions, rather than compressing
+  the script into the original 20-minute slot. Slides wait for narration to finish.
+  Includes optional browser narration and keyboard control (arrows, Page Up/Down,
+  Space, Esc). Displayed and spoken scripts contain no speaker directions.
 - **Accessibility**: light and dark modes (your choice is remembered), sound
   that is off until you opt in, a pause-motion control, and text at 18px or
   larger with 7:1 contrast.
