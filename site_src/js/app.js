@@ -73,7 +73,7 @@
     }
     function colourDust() {
       const style = getComputedStyle(root);
-      palette = ["--trace-a", "--trace-b", "--trace-c"].map(key => style.getPropertyValue(key).trim());
+      palette = ["--dust-a", "--dust-b", "--dust-c"].map(key => style.getPropertyValue(key).trim());
     }
     function drawDust(now) {
       if (lastDust && now - lastDust < 32) {
@@ -95,8 +95,9 @@
         dustContext.beginPath();
         dustContext.arc(x, y, radius, 0, Math.PI * 2);
         dustContext.fill();
-        if (depth === 3) {
-          dustContext.globalAlpha *= .18;
+        // Nearest stars get a halo; light mode haloes every star so it sparkles on cream.
+        if (depth === 3 || root.dataset.theme !== "dark") {
+          dustContext.globalAlpha *= .25;
           dustContext.beginPath();
           dustContext.arc(x, y, radius * 3, 0, Math.PI * 2);
           dustContext.fill();
