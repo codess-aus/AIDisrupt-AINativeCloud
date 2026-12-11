@@ -39,8 +39,9 @@ presentation. Closing or hiding the presentation pauses the audio.
 Pitch mode shows the spoken text and follows the start times from the presenter
 script. Previous/Next and the arrow keys seek to each slide's start. The recap
 and thank-you slides share the finale artwork without adding another reading
-chapter. The Resources page still embeds the YouTube video and links to the
-official guides.
+chapter. The Resources page embeds the YouTube video and links to official guides,
+the Awesome Copilot Learning Hub and Microsoft Learn's GitHub Agentic Developer
+learning paths.
 
 Reading a chapter aloud outside pitch mode still uses a remembered device voice.
 The initial preference favours known female English voices, Australian first

@@ -1,6 +1,6 @@
 ---
 title: Resources
-description: Watch the full talk, then keep exploring with the official guides behind each chapter.
+description: Watch the full talk, then keep exploring with guides and tutorials that build on it.
 video: ewWp0LEwNBw
 video_title: "Recording of the AI Native Cloud talk"
 ---
@@ -9,11 +9,19 @@ This is the recording of the talk this story grew from. Watch it here, or open *
 
 ## Start with GitHub Copilot
 
+- [Awesome Copilot Learning Hub](https://awesome-copilot.github.com/learning-hub/): Guides, tutorials and examples for the Copilot app, agents, skills, MCP and the CLI.
 - [GitHub's Copilot documentation](https://docs.github.com/en/copilot)
 - [Where to use GitHub Copilot](https://docs.github.com/en/copilot/get-started/where-to-use-github-copilot)
 - [Best practices for using GitHub Copilot](https://docs.github.com/en/copilot/get-started/best-practices)
 - [Copilot plans](https://docs.github.com/en/copilot/get-started/plans)
 - [Responsible use of Copilot](https://docs.github.com/en/copilot/responsible-use)
+
+## GitHub Agentic Developer learning paths
+
+Microsoft Learn's two-part **Developing in Agentic AI Systems** series:
+
+- [Part 1: Foundations, architecture and tooling](https://learn.microsoft.com/en-us/training/paths/gh-developing-agentic-systems-1): Design agents for the development lifecycle and configure their tools, permissions and MCP connections.
+- [Part 2: Orchestration, evaluation and governance](https://learn.microsoft.com/en-us/training/paths/github-agentic-systems-part-two/github-agentic-systems-part-two): Coordinate multiple agents, evaluate their behaviour and set approval gates.
 
 ## The GitHub Copilot app
 

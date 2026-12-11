@@ -152,11 +152,15 @@ class ContentTests(unittest.TestCase):
         home = Page((BUILD / "index.html").read_text())
         self.assertEqual(len([image for image in home.images if image.get("loading") == "lazy"]), 26)
 
-    def test_resources_page_embeds_recorded_talk(self):
+    def test_resources_page_embeds_recording_and_links_to_learning_paths(self):
         text = (BUILD / "resources/index.html").read_text()
         self.assertIn('src="https://www.youtube-nocookie.com/embed/ewWp0LEwNBw?rel=0"', text)
         self.assertRegex(text, r'<iframe[^>]+title="[^"]+"')
         self.assertIn("docs.github.com/en/copilot", text)
+        links = Page(text).links
+        self.assertIn("https://awesome-copilot.github.com/learning-hub/", links)
+        self.assertIn("https://learn.microsoft.com/en-us/training/paths/gh-developing-agentic-systems-1", links)
+        self.assertIn("https://learn.microsoft.com/en-us/training/paths/github-agentic-systems-part-two/github-agentic-systems-part-two", links)
         self.assertIn('href="../resources/"', (BUILD / "agents/index.html").read_text())
 
     def test_pitch_publishes_the_original_recording(self):
