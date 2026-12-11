@@ -30,31 +30,31 @@
   const SCENES = [
     { id: "open", name: "Cold open", trust: .30, cue: "motif", world: { hue: 300, energy: 1.0, order: .15, glitch: .05, quiet: 0 },
       slides: [{ img: A + "hero-title-full.webp", title: "Building the AI Native Cloud", dur: 37,
-        script: "(Lights up. Soft pad.) Hi everyone. Over the next twenty minutes: adding AI to an app is easy now. A few lines of code and you have a demo. (Pause.) Engineering an app people can actually trust with AI is the hard part. That is what we are going to dig into." }] },
+        script: "Hi everyone. Over the next twenty minutes: adding AI to an app is easy now. A few lines of code and you have a demo. Engineering an app people can actually trust with AI is the hard part. That is what we are going to dig into." }] },
     { id: "define", name: "AI native cloud", trust: .34, cue: "accent", world: { hue: 270, energy: 1.0, order: .3, glitch: .04, quiet: 0 },
       slides: [{ img: S + "2-ainativecloud.webp", title: "Cloud native made apps elastic. AI native makes them intelligent, and trustworthy.", dur: 44,
-        script: "Before we engineer it, let's define it. The AI native cloud adds five building blocks: models as a service, agents that act, open protocols like MCP, data for grounding, and evals and traces. (Beat.) The big shift: cloud native is deterministic, so we test for equality. AI native is probabilistic, so we score against a threshold." }] },
+        script: "Before we engineer it, let's define it. The AI native cloud adds five building blocks: models as a service, agents that act, open protocols like MCP, data for grounding, and evals and traces. The big shift: cloud native is deterministic, so we test for equality. AI native is probabilistic, so we score against a threshold." }] },
     { id: "agents", name: "Agents and MCP", trust: .38, cue: "accent", world: { hue: 250, energy: 1.2, order: .45, glitch: .03, quiet: 0 },
       slides: [
         { img: S + "3-agents.webp", title: "No magic: the model picks a step, a tool runs it, the result goes back in.", dur: 45,
           script: "So what is an agent? A model in a loop. It picks the next step, we run the tool, the result goes back into the context, and we loop until there is an answer or we hit a step limit. A tool is just a function with a name, a description and a schema. Every safety pattern in this talk hangs off this loop." },
         { img: S + "4-mcp.webp", title: "One open protocol so any agent can use any tool.", dur: 45,
-          script: "How do agents get their tools? Increasingly through the Model Context Protocol. A host such as VS Code talks through a client to MCP servers, which expose tools and data. (Tap.) Decorate a function and it becomes a tool any MCP-capable agent can call. Same server, any agent." }] },
+          script: "How do agents get their tools? Increasingly through the Model Context Protocol. A host such as VS Code talks through a client to MCP servers, which expose tools and data. Decorate a function and it becomes a tool any MCP-capable agent can call. Same server, any agent." }] },
     { id: "sdlc", name: "Agentic lifecycle", trust: .45, cue: "accent", world: { hue: 230, energy: 1.2, order: .55, glitch: .02, quiet: 0 },
       slides: [
         { img: S + "5-sdlc.webp", title: "Agents join every stage of the lifecycle. People keep the decisions.", dur: 45,
-          script: "At every stage of the lifecycle an agent can take work: planning from an issue, writing code, taking a delegated task, opening a pull request, watching traces in production. (Beat.) What does not move: people own the intent, the acceptance criteria, the review and the merge." },
+          script: "At every stage of the lifecycle an agent can take work: planning from an issue, writing code, taking a delegated task, opening a pull request, watching traces in production. What does not move: people own the intent, the acceptance criteria, the review and the merge." },
         { img: S + "6-delegate.webp", title: "Give agents a clear brief, a sandbox and the same checks as any contributor.", dur: 44,
           script: "Delegation works when the brief is good and the gates are real. An issue with acceptance criteria. An AGENTS file that says how to build and test and what is off limits. A sandbox and a scoped token. Then the same required checks, evals and human review as anyone else." }] },
     { id: "demo", name: "Demo vs system", trust: .26, cue: "glitch", world: { hue: 330, energy: 1.6, order: .2, glitch: .22, quiet: 0 },
       slides: [
         { img: S + "7-problem.webp", title: "Seven lines make a demo. Production needs five more layers.", dur: 61,
-          script: "(Glitch.) Here's the demo we've all seen on stage. Seven lines, and it genuinely works. But the key is a secret in code. User input goes straight to the model. There is no retry, no test that tells you the answer is right, and no telemetry when it isn't. On the right: identity, safety, resilience, evaluation and observability." },
+          script: "Here's the demo we've all seen on stage. Seven lines, and it genuinely works. But the key is a secret in code. User input goes straight to the model. There is no retry, no test that tells you the answer is right, and no telemetry when it isn't. On the right: identity, safety, resilience, evaluation and observability." },
         { img: S + "8-blueprint.webp", title: "Each layer owns one job, so no single line of code has to be perfect.", dur: 61,
-          script: "Here's the blueprint. The request path: your app or agent, an AI gateway, a safety layer, the models and tools, and grounding data underneath. Four principles cut across it: secure by design, resilient by default, observable everywhere, ready for change. (Pause.) Each layer owns one job." }] },
+          script: "Here's the blueprint. The request path: your app or agent, an AI gateway, a safety layer, the models and tools, and grounding data underneath. Four principles cut across it: secure by design, resilient by default, observable everywhere, ready for change. Each layer owns one job." }] },
     { id: "identity", name: "Identity", trust: .52, cue: "layer1", world: { hue: 190, energy: 1.0, order: .6, glitch: .12, quiet: 0 },
       slides: [{ img: S + "9-identity.webp", title: "Managed identity plus a scoped role. Nothing to leak, nothing to rotate.", dur: 74,
-        script: "Secure by design starts with one rule: no secrets in code. Ever. (Beat.) Turn on a managed identity. Give it one narrow role. Turn off key authentication, so a leaked key is worthless. Use DefaultAzureCredential, which works on your laptop and in Azure. And put the endpoint on a private network." }] },
+        script: "Secure by design starts with one rule: no secrets in code. Ever. Turn on a managed identity. Give it one narrow role. Turn off key authentication, so a leaked key is worthless. Use DefaultAzureCredential, which works on your laptop and in Azure. And put the endpoint on a private network." }] },
     { id: "input", name: "Untrusted input", trust: .62, cue: "layer2", world: { hue: 265, energy: 1.0, order: .68, glitch: .09, quiet: 0 },
       slides: [
         { img: S + "10-input.webp", title: "User text, retrieved documents and tool results can all carry instructions.", dur: 73,
@@ -66,13 +66,13 @@
         script: "Resilient by default starts with a gateway. The gateway uses its own managed identity, so apps never hold model credentials. It limits tokens, not requests, per app. A semantic cache answers near-duplicates. A backend pool routes by priority and weight: Australia East first, other regions take over. And it emits token metrics per team." }] },
     { id: "retry", name: "Retries", trust: .76, cue: "layer3", world: { hue: 335, energy: 1.5, order: .78, glitch: .18, quiet: 0 },
       slides: [{ img: S + "13-client.webp", title: "Throttling is not an edge case. Retry the right errors and degrade gracefully.", dur: 61,
-        script: "Even with a gateway, client code must expect failure. A 429 is not an edge case. (Beat.) It's Tuesday. Retry only what is retryable. Never retry a 400. Back off exponentially with jitter. Time out every call, cap the attempts, then fall back to something useful." }] },
+        script: "Even with a gateway, client code must expect failure. A 429 is not an edge case. It's Tuesday. Retry only what is retryable. Never retry a 400. Back off exponentially with jitter. Time out every call, cap the attempts, then fall back to something useful." }] },
     { id: "quiet", name: "Quiet failures", trust: .41, cue: "glitch", world: { hue: 280, energy: .7, order: .82, glitch: .02, quiet: .35 },
       slides: [{ img: S + "14-failure.webp", title: "Resilience catches the loud ones. Only evals and tracing catch the quiet ones.", dur: 37,
-        script: "(Silence. Then a single glitch.) Pause here, because this is the heart of the talk. Loud failures light up your monitoring. Quiet failures are a 200. Fast. Confident. And wrong. Nothing pages you. The only way to catch them is evaluation and tracing." }] },
+        script: "This is the heart of the talk. Loud failures light up your monitoring. Quiet failures are a 200. Fast. Confident. And wrong. Nothing pages you. The only way to catch them is evaluation and tracing." }] },
     { id: "evals", name: "Evals", trust: .82, cue: "layer4", world: { hue: 45, energy: 1.0, order: .9, glitch: .02, quiet: .12 },
       slides: [{ img: S + "15-qualitygates.webp", title: "You can't assert an exact string from a model. You can score it.", dur: 85,
-        script: "Evals are the new unit tests. Start with a golden dataset of real questions and the facts a good answer must contain. Run your real pipeline over it. Score groundedness, relevance and safety. Compare with main. And gate the pull request: below the threshold, the build fails. (Gate chime.)" }] },
+        script: "Evals are the new unit tests. Start with a golden dataset of real questions and the facts a good answer must contain. Run your real pipeline over it. Score groundedness, relevance and safety. Compare with main. And gate the pull request: below the threshold, the build fails." }] },
     { id: "trace", name: "Tracing", trust: .88, cue: "layer5", world: { hue: 140, energy: 1.0, order: .95, glitch: .01, quiet: .04 },
       slides: [
         { img: S + "16-tracing.webp", title: "OpenTelemetry gives every model call, tool call and retry its own span.", dur: 61,
@@ -84,13 +84,13 @@
         { img: S + "18-change.webp", title: "New models ship every few months. Upgrading should be measured, not scary.", dur: 73,
           script: "You will upgrade. The question is whether it's a rewrite or a config change. Prompts in Git. Pinned model versions. Deployment names from configuration. Then a small canary slice through the gateway's pool weights, compare evals and traces, and promote or roll back in one change." },
         { img: S + "19-end-to-end.webp", title: "Five hops on the request path, three disciplines across all of them.", dur: 61,
-          script: "The whole picture on one slide. Apps and agents, the AI gateway, Content Safety, models and tools, and your data. Underneath: identity, observability and delivery. (Beat.) None of this is exotic. It's the engineering discipline we already know, applied to a new kind of component." }] },
+          script: "The whole picture on one slide. Apps and agents, the AI gateway, Content Safety, models and tools, and your data. Underneath: identity, observability and delivery. None of this is exotic. It's the engineering discipline we already know, applied to a new kind of component." }] },
     { id: "finale", name: "Monday", trust: .96, cue: "finale", world: { hue: 150, energy: .8, order: 1, glitch: 0, quiet: 0 },
       slides: [
         { img: S + "20-monday.webp", title: "Eight changes that turn an AI demo into an AI product.", dur: 61,
           script: "If you take one slide home, take this one. Managed identity. Scoped tools. Prompt Shields. A gateway. Retries and a fallback. An eval gate on every pull request. A trace on every call. Versioned prompts and pinned models. You can start all eight on Monday." },
         { img: A + "art-thanks-full.webp", title: "The model brings the intelligence. The engineering makes it trustworthy.", dur: 49,
-          script: "(The opening motif returns, resolved. Final chord.) So here's where we land. The model brings the intelligence. The engineering makes it trustworthy. Everything today is on Microsoft Learn, and the lab code is on GitHub. Thank you. Let's build what comes next." }] },
+          script: "So here's where we land. The model brings the intelligence. The engineering makes it trustworthy. Everything today is on Microsoft Learn, and the lab code is on GitHub. Thank you. Let's build what comes next." }] },
   ];
 
   const acts = SCENES.map(s => document.getElementById(s.id));
@@ -693,7 +693,6 @@
   let pi = 0, playing = false, elapsed = 0, narrate = false, speaking = false, narrationVersion = 0, lastTick = 0, opener = null, voices = [];
   const totalDur = PITCH.reduce((a, s) => a + s.dur, 0); // 1200 s = the 20-minute talk
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const strip = s => s.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim(); // drop stage directions
 
   function loadVoices() {
     if (!("speechSynthesis" in window)) { vStatus.textContent = "Narration is not supported in this browser."; return; }
@@ -708,7 +707,7 @@
     const version = ++narrationVersion;
     if (!narrate || !("speechSynthesis" in window) || !voices.length) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(strip(PITCH[pi].script));
+    const u = new SpeechSynthesisUtterance(PITCH[pi].script);
     u.voice = voices[+voiceSel.value] || voices[0]; u.rate = .92; u.pitch = 1;
     u.onstart = () => { if (version === narrationVersion) { speaking = true; Sound.duck(true); } };
     u.onend = u.onerror = e => {
