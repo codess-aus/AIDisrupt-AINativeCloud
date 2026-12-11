@@ -18,7 +18,7 @@ For our assistant, a good first session might explain the order lookup without e
 
 > Don't optimise for how many agents are busy. Optimise for how much useful change you can understand.
 
-The app is available for macOS, Windows and Linux across Copilot plans; organisation policy and usage limits still apply. You don't need Azure. Reading this chapter or drafting the brief requires no Copilot access at all.
+The app is available for macOS, Windows and Linux across Copilot plans; organisation policy and usage limits still apply.
 
 ## Try the idea
 

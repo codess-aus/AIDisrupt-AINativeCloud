@@ -4,7 +4,6 @@ chapter: 25
 description: Choose one real request path, one meaningful risk and one change you can explain.
 hero: img/slides/20-monday.webp
 alt: Original Monday checklist slide listing practical engineering improvements for an AI application.
-art_note: Some original checklist items name Azure services. Choose the local and GitHub practices below; no subscription is required.
 ---
 
 After a talk about agents, it's tempting to launch a transformation programme. Start with something smaller and more useful.

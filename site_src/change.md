@@ -4,7 +4,6 @@ chapter: 22
 description: A dependable system is not frozen. It is designed so that improvements can be understood, compared and reversed.
 hero: img/art/art-change-full.webp
 alt: Change artwork showing the presenter comparing versions and a small measured rollout.
-art_note: The artwork shows a cloud rollout. The chapter uses a local comparison and Git workflow instead.
 ---
 
 Our assistant will change. The prompt will evolve, dependencies will age, tests will improve and the underlying application will need attention.

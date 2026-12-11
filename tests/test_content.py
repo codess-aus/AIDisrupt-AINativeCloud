@@ -102,7 +102,10 @@ class ContentTests(unittest.TestCase):
             text = html.read_text()
             self.assertNotRegex(text, r"id=\"(?:gate|meter-fill)\"")
             self.assertIn('<canvas id="stardust" aria-hidden="true" hidden>', text)
-            self.assertNotRegex(text, r"(?i)no Azure subscription|no subscription is required|full lab setup")
+            # Setup disclaimers should simply be absent, not announced.
+            self.assertNotRegex(text, r"(?i)subscription|don't need Azure|no Azure|requires no|"
+                                      r"full lab|api key|without provisioning|nothing needs to be deployed|"
+                                      r"requires no Copilot access|not a prerequisite")
             self.assertNotIn("How this page was verified", text)
             self.assertNotIn("<h3>Credits</h3>", text)
         self.assertFalse((BUILD / "speakerscript.md").exists())

@@ -4,7 +4,6 @@ chapter: 24
 description: The Copilot app, coding agents, cloud work and code review become most useful when they form one understandable development story.
 hero: img/slides/19-end-to-end.webp
 alt: Original end-to-end blueprint connecting the request path with identity, evidence and delivery.
-art_note: Treat the original cloud diagram as a responsibility map. This development workflow requires no Azure services.
 ---
 
 Let's connect the pieces without adding another dashboard.

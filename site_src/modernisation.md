@@ -10,7 +10,7 @@ Most useful software already exists. It has customers, history and a handful of 
 
 GitHub Copilot can help us understand that code, map dependencies, draft an upgrade plan and work through bounded changes. Dedicated Copilot modernisation and upgrade tooling also exists for supported ecosystems, including .NET. Language support, installation and workflows vary; use the current guidance for your toolchain rather than assuming every upgrade is identical.
 
-We don't need to migrate anything to Azure to modernise an application. A valuable first change might separate a calculation from file access, replace a deprecated API or introduce tests around an undocumented rule.
+Modernising an application doesn't have to mean moving it. A valuable first change might separate a calculation from file access, replace a deprecated API or introduce tests around an undocumented rule.
 
 For our order assistant, imagine an old shipping formatter that mixes lookup, policy and presentation. Before extracting it, capture the existing behaviour. Which quirks are intentional? Which are bugs? A tool can reproduce both perfectly unless we make that distinction.
 
@@ -55,7 +55,7 @@ Do not upgrade unrelated packages or introduce cloud services.
 
 For a supported .NET repository, the dedicated GitHub Copilot upgrade workflow follows assessment, planning and execution. With the upgrade tooling installed, select the **Upgrade** agent in the Copilot app, choose a supported target framework and inspect the assessment before accepting the plan. Review the affected projects, dependencies and compatibility issues. Then compare build and test results as the changes land. This is a local application upgrade, not a requirement to change hosting providers.
 
-For a real .NET project, use the official upgrade installation and assessment guidance below. The Microsoft Learn pages were available through search indexing here, not a directly executed upgrade; this exercise makes no claim to have run that toolchain.
+For a real .NET project, use the official upgrade installation and assessment guidance below.
 
 ## Read further
 

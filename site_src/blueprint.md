@@ -4,7 +4,6 @@ chapter: 9
 description: A useful architecture explains who owns each decision, not just which products connect to which boxes.
 hero: img/slides/8-blueprint.webp
 alt: Original blueprint slide connecting applications, safety, models, tools and data.
-art_note: The supplied diagram includes cloud services. This story applies the responsibilities without provisioning them.
 ---
 
 An architecture diagram can look impressively complete while leaving the important questions unanswered. Who checks ownership? Who validates a proposed tool call? Who decides the fallback? Which evidence explains a response?

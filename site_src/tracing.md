@@ -4,7 +4,6 @@ chapter: 20
 description: Useful observability explains the journey of a request without becoming a second copy of the customer database.
 hero: img/slides/16-tracing.webp
 alt: Original tracing slide showing model and tool spans linked through one request.
-art_note: The original slide includes an Azure exporter. Here we record a local, dependency-free event instead.
 ---
 
 Evaluations tell us how a version behaves on the cases we chose. Tracing helps us investigate what happened on a particular request.

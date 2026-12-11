@@ -4,7 +4,6 @@ chapter: 10
 description: Instructions help an agent do the right work. Permissions limit the damage when the work goes wrong.
 hero: img/art/art-secure-full.webp
 alt: Secure by design artwork showing the presenter beside layered identity, safety and approval concepts.
-art_note: Keep the engineering principle; no cloud identity service or subscription is needed for the exercise.
 ---
 
 “Don't touch the payment code” is a useful instruction. It isn't the same thing as preventing access to payment credentials.

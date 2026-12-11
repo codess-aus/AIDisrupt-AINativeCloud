@@ -4,7 +4,6 @@ chapter: 14
 description: Dependable software is designed around the fact that useful dependencies sometimes fail.
 hero: img/art/art-resilience-full.webp
 alt: Resilience artwork showing the presenter beside request routing, retries and fallback paths.
-art_note: The artwork uses cloud architecture as a metaphor. Nothing needs to be deployed.
 ---
 
 The customer doesn't care which dependency had a difficult morning. They care whether the assistant tells them something useful and honest.
@@ -17,7 +16,7 @@ Copilot can help us design those paths by examining how exceptions travel throug
 
 > Resilience isn't pretending nothing failed. It's handling failure without abandoning the person.
 
-We can reason about most of this locally. We don't need a cloud subscription to simulate an unavailable dependency or test the message it produces.
+We can reason about most of this locally: simulate an unavailable dependency and test the message it produces.
 
 ## Code in context
 

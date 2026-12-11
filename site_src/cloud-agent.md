@@ -18,7 +18,7 @@ When the agent returns, review the diff, the evidence and the limitations. A con
 
 > Good delegation ends with a reviewable change, not a reassuring message.
 
-Cloud sessions require appropriate Copilot access and may consume AI credits and compute usage. Organisation policies can restrict them. This is an optional workflow example, not a prerequisite for the local exercises.
+Cloud sessions require appropriate Copilot access and may consume AI credits and compute usage. Organisation policies can restrict them.
 
 ## Try the idea
 

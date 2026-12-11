@@ -14,7 +14,6 @@ cloud agents, code review and app modernisation each receive focused treatment.
 The original slide artwork is preserved, including slides with cloud examples;
 the accompanying chapters translate those responsibilities into local exercises.
 
-There are no full labs, Azure setup steps, subscriptions or API keys to provision.
 Runnable Python and JavaScript snippets use standard libraries only. Optional
 Copilot exercises depend on the reader's plan, policies and usage allowance.
 Cloud sessions and code review may incur usage charges.

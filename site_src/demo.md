@@ -4,7 +4,6 @@ chapter: 8
 description: A happy path proves possibility. A product needs an answer for everything that happens around it.
 hero: img/slides/7-problem.webp
 alt: Original problem slide contrasting a short model call with five engineering responsibilities.
-art_note: The original slide uses a model-service example. The exercise below is entirely local.
 ---
 
 The short demo isn't the villain. Seven lines are a wonderful way to learn, to explore a model and to discover a useful interaction. The problem is mistaking the demonstration for the completed system.

@@ -4,7 +4,6 @@ chapter: 15
 description: Consistency starts with a clear boundary. It doesn't have to start with another cloud service.
 hero: img/slides/12-gateway.webp
 alt: Original gateway slide showing authentication, limits, caching, routing and metrics.
-art_note: This original slide features Azure API Management. The local example below teaches the policy boundary, not a deployment.
 ---
 
 When every caller invents its own limits, error handling and validation, an application becomes a collection of slightly different promises.
