@@ -1,6 +1,6 @@
 ---
 name: immersive-story-pitch
-description: Build cinematic, richly layered story websites at HEARTBEAT's production standard, with bespoke imagery, living environments, choreographed animation, designed soundscapes, expressive narration, and a playable pitch. Use for immersive narrative experiences in any theme or world, such as ocean, forest, cyberpunk, a developer-tool brand, or an abstract concept; transfer the craft, not the space aesthetic.
+description: Build responsive, accessible, high-contrast cinematic story websites at HEARTBEAT's production standard, with bespoke imagery, living environments, choreographed animation, designed soundscapes, expressive narration, a playable pitch, and current, source-backed technical workshop content. Use for immersive narrative experiences in any theme or world, such as ocean, forest, cyberpunk, a developer-tool brand, or an abstract concept; transfer the craft, not the space aesthetic.
 ---
 
 # Immersive story pitch
@@ -67,6 +67,12 @@ rather than quietly shipping less.
 10. **Playable pitch.** Full-screen dialog with per-act slide artwork, title,
     script, progress, narration with voice choice, keyboard control, and
     durations matching the requested talk length.
+11. **Responsive, accessible presentation.** Meet WCAG 2.2 AA and the stricter
+    contrast and typography rules below. Include a light mode/dark mode switch;
+    every scene, workshop exercise and pitch slide must work in both modes.
+12. **Technical workshop-ready content.** Use the authoritative learning sources
+    below, verify current-year updates, and provide practical, reproducible
+    exercises. Cinematic storytelling must never obscure technical instructions.
 
 ## Imagery: the single biggest difference
 
@@ -90,15 +96,35 @@ crops without baked text, and mobile variants. Match that depth.
 
 ## Light, colour and type
 
-- Start from darkness or deep saturated colour, then add **light**: glow,
-  bloom (`drop-shadow`, `box-shadow`, `mix-blend-mode: screen`), rim light,
-  shafts, sparks. Light is what makes the page feel cinematic.
+- In dark mode, start from darkness or deep saturated colour, then add
+  **light**: glow, bloom (`drop-shadow`, `box-shadow`, `mix-blend-mode: screen`),
+  rim light, shafts, sparks. Give light mode equally deliberate depth and
+  lighting rather than simply inverting the artwork.
 - Use one base, one hero accent, one danger or tension accent and one resolution
   accent. Story state moves the world between them.
-- Pair a heavy display face at very large sizes (`clamp(3rem, 9vw, 8rem)`) with
-  a readable body face and a monospace for HUD and data labels.
-- A light or pastel world is allowed only with equal drama: strong value
-  contrast, deep shadows, vivid accents and visible depth.
+- **Never use grey writing or faded text.** Use white text on dark surfaces
+  and black text on white surfaces. Coloured text or surfaces must maintain
+  **at least 7:1 contrast for all text**, including links, syntax highlighting,
+  captions, HUD labels, controls, placeholders and secondary information.
+  Do not lower text opacity for visual hierarchy; use size, weight and spacing.
+- Measure contrast against the actual background in both modes and every
+  interactive state. Use solid text backplates or sufficient scrims over
+  artwork, video and particles so animation never makes writing unreadable.
+- Use a legible, dyslexia-friendly sans-serif such as **Mona Sans** for reading,
+  headings, HUD labels and controls, with a readable sans-serif fallback.
+  Reserve monospace for code where needed. A font alone does not ensure
+  accessibility: use left-aligned text, generous spacing, line height of at
+  least 1.5 for reading text, and avoid long italic or all-caps passages.
+- **No text smaller than 18 CSS pixels**, including code, footnotes, captions,
+  HUD labels, form controls and pitch controls, at any breakpoint. Use scalable
+  relative units, respect larger user font settings, and reflow instead of
+  shrinking text. Display titles can still use `clamp(3rem, 9vw, 8rem)`.
+- Provide a visible, keyboard-operable **light mode/dark mode switch** with an
+  accessible name and announced state. Initially follow `prefers-color-scheme`,
+  remember an explicit user choice across visits, and honour it on later loads.
+  Theme every surface, control, diagram and code block, including pitch mode.
+- Light mode must retain the same cinematic drama: strong value contrast, deep
+  shadows, vivid accents and visible depth, without sacrificing readability.
 
 ## Effort budget
 
@@ -119,6 +145,38 @@ crops without baked text, and mobile variants. Match that depth.
 - Every pitch script includes stage directions in parentheses for sound and
   pauses. Strip them before speaking.
 - Never invent facts, sources or data. Mark simulations as simulations.
+
+## Technical workshop content and freshness
+
+- Draw technical explanations and exercises from
+  [Microsoft Learn](https://learn.microsoft.com/),
+  [GitHub Docs](https://docs.github.com/), or the
+  [Awesome Copilot Learning Hub](https://awesome-copilot.github.com/learning-hub/).
+  Link the exact lesson, guide or reference supporting each technical topic.
+  Verify community-curated examples against current official product docs.
+- Make the content ready to teach: state the audience, learning objectives,
+  prerequisites, required accounts and permissions, setup steps, estimated
+  timings, guided hands-on exercises, expected results, troubleshooting and
+  cleanup. Clearly label costs or paid-plan requirements before an exercise.
+  Keep learner instructions visible in the story and provide presenter notes.
+- Determine the **current calendar year at execution time**, not from a
+  hardcoded year or model knowledge. Check live documentation and relevant
+  current-year updates from **GitHub Universe, Microsoft Build, Microsoft
+  Ignite, and the [GitHub Blog](https://github.blog/)** before writing.
+  Check all four sources; incorporate only updates relevant to the workshop.
+- Use official event announcements or session materials. If this year's event
+  has not happened or has no relevant published updates, consult the latest
+  completed event and explicitly note its actual year and that limitation.
+  Never invent announcements or present an older event as current-year news.
+- Confirm availability, product names, commands, APIs, supported versions and
+  plan restrictions against current product documentation. Distinguish
+  announcements, previews and generally available features. Use current stable
+  tools and dependencies unless the workshop explicitly teaches a preview.
+- Include a visible **Last verified: YYYY-MM-DD** date and source links with
+  publication or update dates where available. Run the workshop's commands and
+  code against the documented environment; report anything not verified.
+  If live sources cannot be checked, state that freshness is blocked rather
+  than claiming the content is up to date.
 
 ## Translate the craft into any world
 
@@ -149,24 +207,46 @@ logo guidelines, use only authorised assets, and avoid implying endorsement
 unless the user is authorised to make that claim.
 
 
-## Accessibility and performance (still mandatory)
+## Responsive accessibility and performance (still mandatory)
 
+- Design mobile-first layouts that reflow from **320 CSS pixels** through
+  tablet, desktop and wide screens, in portrait and landscape. No clipped text,
+  overlapping controls or page-level horizontal scrolling. Keep HUD and pitch
+  controls usable without covering content; allow local horizontal scrolling
+  only for genuinely two-dimensional content such as code blocks or data tables,
+  with keyboard access and clear labels.
+- Support browser zoom to 400% and text resizing to 200% without losing content
+  or controls. Never disable pinch zoom or shrink text below the 18px minimum.
+  Verify both colour modes at mobile and desktop widths.
 - Respect `prefers-reduced-motion`: skip the cold open to its end state, show
   static art, stop canvas loops. Content must be readable without JavaScript.
+- Provide pause controls for ongoing motion and avoid flashing effects. Never
+  convey meaning through colour, motion or sound alone.
 - Sound and narration are opt-in, started by a gesture, mutable at any time and
   never required for understanding.
 - Pause animation and audio loops in hidden tabs, use time-based animation,
   clamp device pixel ratio, and reduce particle counts on small screens.
 - Semantic landmarks, labelled controls, visible focus, keyboard operation,
   focus restore on dialog close, and text alternatives for charts and canvases.
+- Include a skip link, logical heading order and screen-reader-readable story
+  content. Keep focus visible and unobscured, and make touch targets at least
+  24 by 24 CSS pixels, preferably 44 by 44.
 - Verify asset paths under the real deployment base path and run the project's
   build and tests.
 
 ## Cinematic gate: do not finish until this passes
 
+First pass the accessibility and workshop gate: check responsive reflow, zoom,
+keyboard and screen-reader operation, reduced motion, theme switching and
+persistence, computed text sizes of at least 18px, and measured text contrast
+of at least 7:1 over every scene background in both modes. Check workshop
+exercises, citations, the verification date and current-year source coverage.
+These are mandatory pass/fail checks, not points that visuals can offset.
+
 Capture screenshots of the cold open, hero, a mid-story scene, the finale and
-pitch mode at 1440x900 and on mobile. Place each beside the matching frame in
-`references/benchmark/` and score 0 to 2 for each line:
+pitch mode at 1440x900 and on mobile in both light and dark modes. Place each
+beside the matching frame in `references/benchmark/` and score 0 to 2 for each
+line:
 
 1. The first 5 seconds feel like the opening of a film.
 2. Every act has bespoke artwork in one coherent style.
@@ -182,4 +262,3 @@ pitch mode at 1440x900 and on mobile. Place each beside the matching frame in
 A score below 18 of 20, or any 0, means **iterate before reporting**. Include the
 score and the screenshots in the final summary, and state honestly anything you
 could not audition (for example audio in a headless browser).
-
