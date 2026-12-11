@@ -52,7 +52,7 @@
   document.querySelector(".atmosphere-controls").hidden = false;
   document.querySelector(".experience-settings").hidden = false;
 
-  // Three sparse depth layers drift with the scroll, behind both artwork and text.
+  // Three sparse layers of twinkling stars sit behind artwork and text, with gentle scroll parallax.
   const dust = $("#stardust"), dustContext = dust.getContext("2d");
   if (dustContext) {
     let width = 0, height = 0, particles = [], dustFrame = 0, lastDust = 0;
